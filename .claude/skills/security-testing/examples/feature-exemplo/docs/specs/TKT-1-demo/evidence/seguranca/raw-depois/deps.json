@@ -1,0 +1,1 @@
+{"dependencies": [{"name": "Newtonsoft.Json", "version": "13.0.1", "manifest": "src/pedidos/pedidos.csproj", "vulns": []}]}

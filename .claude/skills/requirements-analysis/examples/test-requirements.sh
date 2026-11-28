@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Teste reproduzível do gap_check.py: o exemplo completo passa; cada quebra plantada é detectada.
+set -u
+SKILL="$(cd "$(dirname "$0")/.." && pwd)"
+CHECK="$SKILL/scripts/gap_check.py"
+EX="$SKILL/examples/01-requirements.complete.md"
+INC="$SKILL/examples/01-requirements.incomplete.md"
+W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
+FAILS=0
+ok(){ echo "OK    $1"; }
+fail(){ echo "FALHA $1"; FAILS=$((FAILS+1)); }
+F="$W/req.md"
+mk(){ cp "$EX" "$F"; }
+run(){ python3 "$CHECK" "$F" --all 2>&1; }
+
+mk; out=$(run); c=$?
+[ $c -eq 0 ] && ok "requisitos completos passam (exit 0)" || { fail "completo reprovado"; echo "$out" | head -4; }
+python3 "$CHECK" "$INC" >/dev/null 2>&1; [ $? -eq 1 ] && ok "requisitos incompletos reprovados (exit 1)" || fail "incompleto aprovado"
+
+check(){ mk; eval "$2" ; out=$(run); if echo "$out" | grep -qF "$3"; then ok "$1 -> detectado"; else fail "$1 -> não detectado (esperado: $3)"; fi; }
+check "origem apontando para fonte inexistente" "sed -i 's/origem: SRC-01 (PAG-231#descricao)/origem: SRC-99 (PAG-231#descricao)/' \"\$F\"" "cita SRC-99, que não está registrada"
+check "hipótese como requisito Must" "sed -i '0,/confianca: confirmado/s//confianca: hipotese/' \"\$F\"" "O código faz isto em RF-001"
+check "dado pessoal omitido no requisito" "sed -i 's/- dados_pessoais: id do cliente (pessoal, finalidade: vincular o pedido ao titular)/- dados_pessoais: nenhum/; s/- descricao: Quando o cliente cancela um pedido cancelável, o sistema deve mudar/- descricao: Quando o CPF 529.982.247-25 cancela um pedido, o sistema deve mudar/' \"\$F\"" "marcado como ‘nenhum’ dado pessoal"
+check "métrica sem número" "sed -i 's/- metrica: p95 de 800 ms, por 1000 requisições por minuto/- metrica: rápido/' \"\$F\"" "não tem número"
+check "conflito de fontes não resolvido" "sed -i 's/| resolvido | Gerente de Operações (SRC-04) |/| aberto | Gerente de Operações |/' \"\$F\"" "Conflito CONF-01"
+check "critério de aceite fora do formato" "sed -i 's/- criterio_aceite: Dado um pedido PAGO do próprio cliente, Quando o cliente cancela, Então o status fica CANCELADO e o estoque de cada item aumenta pela quantidade pedida./- criterio_aceite: Cliente cancela e o estoque volta./' \"\$F\"" "Reescreva o critério de aceite de RF-001"
+check "solução disfarçada de necessidade" "sed -i 's/enviar ao cliente uma confirmação por e-mail em até 5 minutos/enviar ao cliente uma confirmação por e-mail usando Kafka em até 5 minutos/' \"\$F\"" "cita ‘kafka’"
+check "termo vago sem valor" "sed -i 's/enviar ao cliente uma confirmação por e-mail em até 5 minutos/enviar ao cliente uma confirmação por e-mail rapidamente/' \"\$F\"" "não são mensuráveis"
+check "requisito sem origem" "sed -i '/^### RF-001/,/^### RF-002/{/- origem:/d}' \"\$F\"" "RF-001.origem"
+check "qualidade obrigatória sem tratamento" "sed -i '/^### RNF-003/,/^### RNF-004/d' \"\$F\"" "RNF.privacidade"
+check "fonte sem referência" "sed -i 's/| SRC-01 | itsm | PAG-231 |/| SRC-01 | itsm | |/' \"\$F\"" "Qual a referência da fonte SRC-01"
+echo; [ "$FAILS" = "0" ] && echo "Todos os casos passaram." || { echo "$FAILS caso(s) falharam."; exit 1; }

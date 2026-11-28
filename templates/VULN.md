@@ -1,0 +1,17 @@
+# VULN-NNN · título curto (solicitação de correção)
+- status: aberta | em correção | resolvida-verificada | falso-positivo | risco-aceito
+- feature: <ticket>-<slug>
+- severidade: critica | alta | media | baixa (base: <da ferramenta>; final: <contexto>; motivo: <escalonamento, se houver>)
+- fonte: semgrep | gitleaks | deps | zap | abuso | reporte-externo · regra: <id> · CWE: <CWE-xxx>
+- local: <arquivo:linha ou URL>
+- categoria: autorizacao | autenticacao | injecao | xss | segredo | dependencia | criptografia | configuracao | lgpd | dast
+- mapeamento: WSTG <id> · ASVS <cap> · ATT&CK <técnica>
+- dono da correção: <papel>
+- fase de origem: <fase onde deveria ter sido pega> · detectada: security-testing
+- prazo: AAAA-MM-DD (SLA da severidade)
+- descrição: o que é, por que importa, o que um atacante consegue
+- evidência: <saída da ferramenta, requisição e resposta, caso de abuso falho>
+- correção esperada: remover a causa, não o sintoma
+- regressão obrigatória: <SEC-xxx> com teste em tests/seguranca/
+- FAL: <FAL-NNN, se escapou de fase anterior>
+- cadeia: <CH-NN, se houver>

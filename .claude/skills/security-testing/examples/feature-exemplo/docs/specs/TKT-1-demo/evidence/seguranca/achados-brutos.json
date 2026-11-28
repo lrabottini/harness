@@ -1,0 +1,138 @@
+{
+ "feature": "TKT-1-demo",
+ "fontes": {
+  "semgrep": 3,
+  "gitleaks": 1,
+  "deps": 1,
+  "zap": 2,
+  "abuso": 2
+ },
+ "achados": [
+  {
+   "fonte": "semgrep",
+   "regra": "csharp.sql.concatenacao",
+   "cwe": "CWE-89",
+   "sev_ferramenta": "alta",
+   "arquivo": "src/pedidos/Repositorio.cs",
+   "linha": 42,
+   "descricao": "Consulta SQL montada por concatenação de entrada do usuário",
+   "categoria": "injecao",
+   "sec_id": null,
+   "evidencia": "semgrep json"
+  },
+  {
+   "fonte": "semgrep",
+   "regra": "csharp.log.dado-pessoal",
+   "cwe": "CWE-532",
+   "sev_ferramenta": "media",
+   "arquivo": "src/pedidos/Cancelamento.cs",
+   "linha": 88,
+   "descricao": "Log com identificador de cliente",
+   "categoria": "lgpd",
+   "sec_id": null,
+   "evidencia": "semgrep json"
+  },
+  {
+   "fonte": "semgrep",
+   "regra": "csharp.crypto.md5",
+   "cwe": "CWE-327",
+   "sev_ferramenta": "baixa",
+   "arquivo": "src/pedidos/Assinatura.cs",
+   "linha": 15,
+   "descricao": "Uso de MD5 para checagem de integridade",
+   "categoria": "criptografia",
+   "sec_id": null,
+   "evidencia": "semgrep json"
+  },
+  {
+   "fonte": "gitleaks",
+   "regra": "generic-api-key",
+   "cwe": "CWE-798",
+   "sev_ferramenta": "alta",
+   "arquivo": "src/pedidos/Config.cs",
+   "linha": 7,
+   "descricao": "Chave de API em código",
+   "categoria": "segredo",
+   "sec_id": null,
+   "evidencia": "f3a1c9:src/pedidos/Config.cs:generic-api-key:7"
+  },
+  {
+   "fonte": "deps",
+   "regra": "GHSA-5crp-9r3c-p9vr",
+   "cwe": "CWE-1104",
+   "sev_ferramenta": "alta",
+   "arquivo": "src/pedidos/pedidos.csproj",
+   "linha": null,
+   "descricao": "Newtonsoft.Json 9.0.1 vulnerável (GHSA-5crp-9r3c-p9vr); correção: 13.0.1",
+   "categoria": "dependencia",
+   "sec_id": null,
+   "evidencia": "GHSA-5crp-9r3c-p9vr"
+  },
+  {
+   "fonte": "zap",
+   "regra": "40018",
+   "cwe": "CWE-89",
+   "sev_ferramenta": "alta",
+   "arquivo": "https://paridade.exemplo/pedidos/P-100/cancelar",
+   "linha": null,
+   "descricao": "SQL Injection",
+   "categoria": "injecao",
+   "sec_id": null,
+   "evidencia": "zap 40018"
+  },
+  {
+   "fonte": "zap",
+   "regra": "10038",
+   "cwe": "CWE-693",
+   "sev_ferramenta": "baixa",
+   "arquivo": "https://paridade.exemplo/pedidos",
+   "linha": null,
+   "descricao": "Política de segurança de conteúdo ausente",
+   "categoria": "dast",
+   "sec_id": null,
+   "evidencia": "zap 10038"
+  },
+  {
+   "fonte": "abuso",
+   "regra": "SEC-AUT-002",
+   "cwe": "",
+   "sev_ferramenta": "alta",
+   "arquivo": "tests.seguranca.test_autorizacao",
+   "linha": null,
+   "descricao": "Caso de abuso SEC-AUT-002 falhou: a proteção não se sustenta. AssertionError: esperado PED-404, obtido 200 (pedido P-200 cancelado)",
+   "categoria": "autorizacao",
+   "sec_id": "SEC-AUT-002",
+   "evidencia": "vulnerabilidade confirmada"
+  },
+  {
+   "fonte": "abuso",
+   "regra": "SEC-INJ-001",
+   "cwe": "",
+   "sev_ferramenta": "alta",
+   "arquivo": "tests.seguranca.test_entradas",
+   "linha": null,
+   "descricao": "Caso de abuso SEC-INJ-001 falhou: a proteção não se sustenta. AssertionError: consulta executou payload",
+   "categoria": "injecao",
+   "sec_id": "SEC-INJ-001",
+   "evidencia": "vulnerabilidade confirmada"
+  }
+ ],
+ "casos_abuso": {
+  "ok": 3,
+  "falhou": 2,
+  "executados": [
+   "SEC-AUT-001",
+   "SEC-AUT-002",
+   "SEC-AUTH-001",
+   "SEC-INJ-001",
+   "SEC-LGP-001"
+  ],
+  "ausentes": [
+   "SEC-AUT-003",
+   "SEC-AUT-004",
+   "SEC-LGP-002",
+   "SEC-SEG-001",
+   "SEC-XSS-001"
+  ]
+ }
+}

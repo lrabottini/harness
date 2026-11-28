@@ -1,0 +1,1 @@
+ERROR tests/incomplete/integracao/test_ruim.py - ModuleNotFoundError: No module named 'pedidos'

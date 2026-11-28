@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "_comment": "Modelo do 04-test-scenarios.md. Cada cenário é um bloco '### CEN-xxx' com campos sem acento. Para o modelo próprio da empresa, copie para docs/test-schema.json.",
+  "fields_required": [
+    "origem",
+    "tecnica",
+    "nivel",
+    "categoria",
+    "prioridade",
+    "dado",
+    "quando",
+    "entao",
+    "massa"
+  ],
+  "techniques": [
+    "particao",
+    "valor-limite",
+    "tabela-decisao",
+    "transicao-estado",
+    "pares",
+    "erro-condicao",
+    "duplicidade",
+    "ordem",
+    "concorrencia",
+    "falha-dependencia",
+    "propriedade",
+    "carga",
+    "abuso",
+    "fluxo",
+    "contrato",
+    "regressao",
+    "exploratorio"
+  ],
+  "levels": [
+    "unitario",
+    "integracao",
+    "contrato",
+    "e2e",
+    "performance",
+    "seguranca",
+    "exploratorio"
+  ],
+  "categories": [
+    "positivo",
+    "negativo",
+    "borda",
+    "autorizacao",
+    "falha",
+    "concorrencia",
+    "seguranca",
+    "lgpd",
+    "nfr"
+  ],
+  "negative_categories": [
+    "negativo",
+    "falha",
+    "borda",
+    "seguranca",
+    "concorrencia"
+  ],
+  "priorities": [
+    "P1",
+    "P2",
+    "P3"
+  ],
+  "vague_oracle": [
+    "funciona",
+    "ok",
+    "corretamente",
+    "adequadamente",
+    "sem erro",
+    "deve dar certo",
+    "está certo",
+    "de forma correta"
+  ],
+  "sensitive_classes": [
+    "sensivel",
+    "menor"
+  ],
+  "personal_classes": [
+    "pessoal"
+  ],
+  "pyramid_max_e2e_share": 0.3,
+  "spec_sections": {
+    "comportamentos": [
+      "comportamentos"
+    ],
+    "contratos": [
+      "contratos"
+    ],
+    "dados": [
+      "modelo de dados"
+    ],
+    "estados": [
+      "estados"
+    ],
+    "autorizacao": [
+      "autorizacao"
+    ],
+    "slo": [
+      "metas de rnf",
+      "sli"
+    ],
+    "regras": [
+      "regras"
+    ]
+  },
+  "destinatarios": {
+    "cobertura": "QA / test lead",
+    "oraculo": "PO / solicitante",
+    "autorizacao": "Segurança",
+    "lgpd": "DPO / privacidade",
+    "nfr": "Arquiteto / tech lead",
+    "pii": "DPO / privacidade"
+  }
+}

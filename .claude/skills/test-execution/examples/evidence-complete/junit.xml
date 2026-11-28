@@ -1,0 +1,6 @@
+<testsuite name="cancelamento" tests="4" failures="0" skipped="1">
+  <testcase classname="tests.unitarios.test_regras" name="test_cancela_pago" time="0.01"/>
+  <testcase classname="tests.unitarios.test_regras" name="test_recusa_enviado" time="0.01"/>
+  <testcase classname="tests.unitarios.test_regras" name="test_transicao" time="0.01"/>
+  <testcase classname="tests.integracao.test_pedido" name="test_legado_ignorado" time="0.00"><skipped message="TKT-1: aguarda massa de paridade"/></testcase>
+</testsuite>

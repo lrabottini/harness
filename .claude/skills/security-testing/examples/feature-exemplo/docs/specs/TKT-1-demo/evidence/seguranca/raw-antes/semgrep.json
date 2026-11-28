@@ -1,0 +1,8 @@
+{"results": [
+ {"check_id": "csharp.sql.concatenacao", "path": "src/pedidos/Repositorio.cs", "start": {"line": 42},
+  "extra": {"severity": "ERROR", "message": "Consulta SQL montada por concatenação de entrada do usuário", "metadata": {"cwe": ["CWE-89"]}}},
+ {"check_id": "csharp.log.dado-pessoal", "path": "src/pedidos/Cancelamento.cs", "start": {"line": 88},
+  "extra": {"severity": "WARNING", "message": "Log com identificador de cliente", "metadata": {"cwe": "CWE-532"}}},
+ {"check_id": "csharp.crypto.md5", "path": "src/pedidos/Assinatura.cs", "start": {"line": 15},
+  "extra": {"severity": "INFO", "message": "Uso de MD5 para checagem de integridade", "metadata": {"cwe": ["CWE-327"]}}}
+]}

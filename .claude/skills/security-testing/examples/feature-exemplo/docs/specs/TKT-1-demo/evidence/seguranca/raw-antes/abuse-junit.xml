@@ -1,0 +1,7 @@
+<testsuite name="seguranca" tests="5" failures="2" skipped="0">
+  <testcase classname="tests.seguranca.test_autorizacao" name="test_SEC_AUT_001_cliente_cancela_proprio_pedido"/>
+  <testcase classname="tests.seguranca.test_autorizacao" name="test_SEC_AUT_002_cliente_nao_cancela_pedido_alheio"><failure message="AssertionError: esperado PED-404, obtido 200 (pedido P-200 cancelado)">vulnerabilidade confirmada</failure></testcase>
+  <testcase classname="tests.seguranca.test_autenticacao" name="test_SEC_AUTH_001_sem_token_recusa"/>
+  <testcase classname="tests.seguranca.test_entradas" name="test_SEC_INJ_001_payload_sql_nao_executa"><failure message="AssertionError: consulta executou payload">vulnerabilidade confirmada</failure></testcase>
+  <testcase classname="tests.seguranca.test_log" name="test_SEC_LGP_001_id_cliente_fora_do_log"/>
+</testsuite>

@@ -1,0 +1,47 @@
+{
+  "_comment": "Configuração POR PROJETO. Preencher 'commands' e 'allowed_domains'. Alterações exigem aprovação do dono do harness (CODEOWNERS).",
+  "protected_branches": [
+    "main",
+    "master",
+    "develop",
+    "release",
+    "production"
+  ],
+  "prod_patterns": [
+    "prod",
+    "prd",
+    "production",
+    "producao",
+    "produção",
+    "live"
+  ],
+  "prod_hosts": [],
+  "allowed_domains": [
+    "localhost",
+    "127.0.0.1"
+  ],
+  "allowed_email_domains": [
+    "example.com",
+    "example.org",
+    "test.com",
+    "teste.com",
+    "exemplo.com",
+    "invalid",
+    "localhost"
+  ],
+  "python": "python3",
+  "coverage_min": 80,
+  "commands": {
+    "lint": "",
+    "typecheck": "",
+    "unit": "",
+    "integration": "",
+    "e2e": "",
+    "sast": "",
+    "deps_audit": "",
+    "secrets": "{python} .claude/hooks/scanner.py --repo",
+    "build": ""
+  },
+  "mutation_min": 80,
+  "estabilidade_primeira_min": 98
+}

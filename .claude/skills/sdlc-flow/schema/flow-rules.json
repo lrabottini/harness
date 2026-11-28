@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "_comment": "Matriz de portões, estados e limites do sdlc-flow. Ajuste limites à equipe copiando para docs/flow-rules.json.",
+  "portoes": [
+    {"id": "G0", "fase": "requisitos", "skill": "requirements-analysis", "verificador": "gap_check.py", "humano": false, "artefato": "01-requirements.md", "evidencia": ["01-requirements.md", "evidence/gap-check.md"]},
+    {"id": "G1", "fase": "especificacao", "skill": "spec-writing", "verificador": "spec_check.py", "humano": true, "artefato": "02-spec.md", "evidencia": ["02-spec.md", "evidence/spec-check.md"]},
+    {"id": "G2", "fase": "arquitetura", "skill": "solution-architecture", "verificador": "check_handoff.py", "humano": true, "artefato": "03-architecture.md", "evidencia": ["03-architecture.md", "evidence/handoff-check.md"]},
+    {"id": "G3", "fase": "cenarios", "skill": "test-scenarios", "verificador": "scenarios_check.py", "humano": false, "artefato": "04-test-scenarios.md", "evidencia": ["04-test-scenarios.md", "evidence/scenarios-check.md"]},
+    {"id": "G4", "fase": "testes_red", "skill": "test-implementation", "verificador": "tests_check.py", "humano": false, "artefato": null, "evidencia": ["evidence/tests-check.md", "evidence/red.txt"]},
+    {"id": "G5", "fase": "implementacao", "skill": "feature-development + test-execution", "verificador": "dev_check.py e execution_check.py", "humano": false, "artefato": null, "evidencia": ["evidence/dev-check.md", "evidence/execucao.md"]},
+    {"id": "G6", "fase": "seguranca_privacidade", "skill": "security-testing + lgpd-privacy-review", "verificador": "security_check.py e privacy_check.py", "humano": false, "artefato": "05-security.md", "evidencia": ["05-security.md", "06-lgpd.md", "evidence/security-check.md", "evidence/privacy-check.md"]},
+    {"id": "G6b", "fase": "revisao", "skill": "code-review", "verificador": "review_check.py", "humano": false, "artefato": null, "evidencia": ["evidence/revisao/"]},
+    {"id": "G7", "fase": "entrega", "skill": "product-technical-docs + sdlc-flow", "verificador": "flow_check.py", "humano": true, "artefato": null, "evidencia": ["evidence/pr.md", "evidence/fechamento.md"]}
+  ],
+  "estados": ["demanda", "requisitos", "especificacao", "arquitetura", "cenarios", "testes_red", "implementacao", "seguranca_privacidade", "revisao", "entrega", "entregue", "retornado"],
+  "transicoes_proibidas_sem_retorno": "não se avança de portão sem o anterior aprovado; retorno exige entrada tipo retorno com motivo e fase de destino",
+  "tipos_decisao": ["aprovacao", "retorno", "risco-aceito", "divergencia", "excecao"],
+  "aprovadores_invalidos": ["agente", "automatico", "automático", "claude", "ia"],
+  "limites_wip": {"revisao": 5, "aprovacao": 3, "implementacao": 4},
+  "lead_time_alvo_dias": 10,
+  "fechamento_itens": ["retroalimentação registrada (FAL e ACAO das falhas)", "runbook de operação entregue", "release notes publicadas", "riscos residuais listados e com dono", "CRs e ARs resolvidos", "lições registradas no registro de decisões", "métricas de fluxo atualizadas"]
+}

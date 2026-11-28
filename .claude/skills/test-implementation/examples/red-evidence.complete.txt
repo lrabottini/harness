@@ -1,0 +1,14 @@
+Saída da execução do red (antes da implementação), ambiente de CI, commit 4c1e9a0
+FAILED tests/complete/unitarios/test_regras_cancelamento.py::test_cancela_pedido_pago_e_devolve_estoque - AssertionError: esperado CANCELADO, obtido PAGO  # CEN-001
+FAILED tests/complete/unitarios/test_regras_cancelamento.py::test_recusa_cancelamento_de_boleto_enviado_fora_da_janela - AssertionError: PED-409 não levantado  # CEN-002
+FAILED tests/complete/unitarios/test_regras_cancelamento.py::test_transicao_enviado_para_cancelado_e_proibida - AssertionError: transição aceita  # CEN-008
+FAILED tests/complete/integracao/test_cancelamento_pedido.py::test_pedido_de_outro_cliente_recebe_404_sem_revelar_existencia - AssertionError: esperado PED-404  # CEN-003
+FAILED tests/complete/integracao/test_cancelamento_pedido.py::test_pedido_enviado_fora_da_janela_recebe_409_e_nao_muda - AssertionError: esperado PED-409  # CEN-004
+FAILED tests/complete/integracao/test_cancelamento_pedido.py::test_repetir_cancelamento_nao_devolve_estoque_de_novo - AssertionError: saldo 9, esperado 7  # CEN-005
+FAILED tests/complete/integracao/test_cancelamento_pedido.py::test_dois_cancelamentos_simultaneos_geram_uma_transicao - AssertionError: 2 transições  # CEN-007
+FAILED tests/complete/integracao/test_mensagens_estoque.py::test_mensagem_repetida_nao_duplica_efeito_no_estoque - AssertionError: saldo 9, esperado 7  # CEN-011
+FAILED tests/complete/integracao/test_mensagens_estoque.py::test_falha_repetida_envia_mensagem_para_analise_e_alerta - AssertionError: fila vazia  # CEN-012
+FAILED tests/complete/integracao/test_log_lgpd.py::test_log_nao_contem_id_cliente_em_claro - AssertionError: C-881 encontrado no log  # CEN-021
+FAILED tests/complete/seguranca/test_autorizacao.py::test_cliente_nao_cancela_pedido_de_outro_cliente - AssertionError: esperado PED-404  # CEN-014
+FAILED tests/complete/e2e/test_tela_cancelamento.py::test_cliente_cancela_pedido_pela_tela_e_recebe_uma_notificacao - AssertionError: status PAGO  # CEN-018
+FAILED tests/complete/performance/test_carga_op001.py::test_latencia_p95_de_op001_sob_200_req_s - AssertionError: p95 1230 ms acima de 800  # CEN-016

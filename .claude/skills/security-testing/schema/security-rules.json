@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "_comment": "Regras do security-testing. Mapeamentos (WSTG, ASVS, ATT&CK, CWE), dono e origem por tipo de vulnerabilidade, SLA por severidade. Ajuste à política da empresa copiando para docs/security-rules.json.",
+  "tipos": {
+    "autorizacao":   {"wstg": "WSTG-ATHZ-04 (IDOR/BOLA)", "asvs": "V4 controle de acesso", "attck": "T1190", "cwe": "CWE-639", "prioridade": "P1", "dono": "feature-development", "origem": "solution-architecture"},
+    "autenticacao":  {"wstg": "WSTG-ATHN (autenticação)", "asvs": "V2 autenticação", "attck": "T1078", "cwe": "CWE-287", "prioridade": "P1", "dono": "feature-development", "origem": "solution-architecture"},
+    "injecao":       {"wstg": "WSTG-INPV-05 (SQL e NoSQL)", "asvs": "V5 validação e codificação", "attck": "T1190", "cwe": "CWE-89", "prioridade": "P1", "dono": "feature-development", "origem": "feature-development"},
+    "xss":           {"wstg": "WSTG-INPV-01 (XSS refletido)", "asvs": "V5 validação e codificação", "attck": "T1190", "cwe": "CWE-79", "prioridade": "P1", "dono": "feature-development", "origem": "feature-development"},
+    "segredo":       {"wstg": "WSTG-CONF (configuração)", "asvs": "V2 e V6 (credenciais e criptografia)", "attck": "T1552", "cwe": "CWE-798", "prioridade": "P1", "dono": "feature-development", "origem": "feature-development"},
+    "dependencia":   {"wstg": "WSTG-CONF (componentes)", "asvs": "V14 configuração", "attck": "T1195", "cwe": "CWE-1104", "prioridade": "P2", "dono": "feature-development", "origem": "solution-architecture"},
+    "criptografia":  {"wstg": "WSTG-CRYP", "asvs": "V6 criptografia", "attck": "T1600", "cwe": "CWE-327", "prioridade": "P2", "dono": "solution-architecture", "origem": "solution-architecture"},
+    "configuracao":  {"wstg": "WSTG-CONF", "asvs": "V14 configuração", "attck": "T1562", "cwe": "CWE-16", "prioridade": "P2", "dono": "infraestrutura", "origem": "solution-architecture"},
+    "lgpd":          {"wstg": "WSTG-ERRH e WSTG-CONF (exposição)", "asvs": "V7 log e V8 dados", "attck": "sem técnica direta", "cwe": "CWE-532", "prioridade": "P1", "dono": "lgpd-privacy-review", "origem": "spec-writing"},
+    "dast":          {"wstg": "conforme ferramenta", "asvs": "conforme ferramenta", "attck": "T1190", "cwe": "conforme ferramenta", "prioridade": "P2", "dono": "feature-development", "origem": "feature-development"}
+  },
+  "fase_deteccao": "security-testing",
+  "fases_ordem": ["requirements-analysis", "spec-writing", "solution-architecture", "test-scenarios", "test-implementation", "feature-development", "test-execution", "security-testing", "lgpd-privacy-review", "code-review", "product-technical-docs", "sdlc-flow"],
+  "severidade_base": {"critical": "critica", "high": "alta", "error": "alta", "medium": "media", "warning": "media", "low": "baixa", "info": "baixa", "riskcode_3": "alta", "riskcode_2": "media", "riskcode_1": "baixa", "riskcode_0": "baixa"},
+  "escalonamento_contexto": {"componentes_sensiveis": ["auth", "login", "sessao", "pagamento", "cobranca", "cliente", "pedido", "token"], "passo": 1},
+  "sla_dias": {"critica": 7, "alta": 14, "media": 30, "baixa": 90},
+  "bloqueia_g6": ["critica", "alta"],
+  "stride": ["Spoofing", "Tampering", "Repudiation", "Information disclosure", "Denial of service", "Elevation of privilege"],
+  "linddun": ["Linkability", "Identifiability", "Non-repudiation", "Detectability", "Disclosure of information", "Unawareness", "Non-compliance"]
+}

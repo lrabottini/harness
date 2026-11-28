@@ -1,0 +1,6 @@
+<testsuite name="cancelamento" tests="4" failures="3" skipped="1">
+  <testcase classname="tests.unitarios.test_regras" name="test_cancela_pago"><failure message="ModuleNotFoundError: No module named 'pedidos'">setup</failure></testcase>
+  <testcase classname="tests.unitarios.test_regras" name="test_recusa_enviado"><failure message="AssertionError: esperado PED-409">regra</failure></testcase>
+  <testcase classname="tests.integracao.test_pedido" name="test_transicao"><failure message="timeout ao aguardar evento">timeout</failure></testcase>
+  <testcase classname="tests.integracao.test_pedido" name="test_legado_ignorado"><skipped/></testcase>
+</testsuite>

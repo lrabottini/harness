@@ -1,0 +1,11 @@
+# ACAO-NNN · título curto
+- falhas: FAL-NNN (uma ou mais)
+- skill_alvo: <nome da skill que muda>
+- tipo_mudanca: regra | metodo | conhecimento | processo | template | ferramenta
+- descricao: o que muda e por que impede a repetição
+- arquivo_alvo: caminho na skill (ex.: .claude/skills/spec-writing/scripts/spec_check.py)
+- status: aberta | em revisao | implementada | rejeitada
+- motivo: (obrigatório se rejeitada)
+- teste_regressao: caminho do caso reproduzível (obrigatório se implementada)
+- data_abertura: AAAA-MM-DD
+- data_fechamento: AAAA-MM-DD (quando implementada ou rejeitada)

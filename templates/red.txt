@@ -1,0 +1,8 @@
+# Evidência de red — <ticket>-<slug>
+Commit: <sha>  ·  Ambiente: <CI ou local>  ·  Data: <AAAA-MM-DD>  ·  Comando: <comando exato>
+
+<!-- Cada linha de falha deve conter o identificador do cenário (CEN-xxx) e a mensagem de asserção.
+     Erro de setup (import, sintaxe, configuração) invalida o red. Rodar o checador:
+     tests_check.py --tests tests/ --cenarios 04-test-scenarios.md --evidence evidence/red.txt -->
+
+FAILED <caminho>::<teste> - AssertionError: <esperado> vs <obtido>  # CEN-xxx

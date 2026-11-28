@@ -1,0 +1,14 @@
+openapi: 3.1.0
+info:
+  title: Pedidos
+  version: 1.1.0
+paths:
+  /pedidos/{id}/cancelamento:
+    post:
+      operationId: OP-001
+      summary: Cancela pedido pago pelo cliente
+      responses:
+        "200":
+          description: Pedido cancelado
+        "409":
+          description: Pedido não pode ser cancelado (PED-409)

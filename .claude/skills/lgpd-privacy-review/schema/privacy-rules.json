@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "_comment": "Regras da lgpd-privacy-review. Listas da LGPD (Lei 13.709/2018) e modelos. Verificar a regulamentação vigente da ANPD antes de cada revisão. Copie para docs/privacy-rules.json para ajustar.",
+  "classes": ["pessoal", "sensivel", "menor", "financeiro", "publico"],
+  "classes_que_exigem_dpo": ["sensivel", "menor"],
+  "classes_proibidas_em_log": ["pessoal", "sensivel", "menor", "financeiro"],
+  "bases_art7": ["consentimento", "cumprimento de obrigação legal ou regulatória", "execução de políticas públicas", "estudos por órgão de pesquisa", "execução de contrato", "exercício regular de direitos", "proteção da vida", "tutela da saúde", "legítimo interesse", "proteção do crédito"],
+  "bases_art11": ["consentimento específico e destacado", "cumprimento de obrigação legal ou regulatória", "execução de políticas públicas", "estudos por órgão de pesquisa", "exercício regular de direitos", "proteção da vida", "tutela da saúde", "prevenção à fraude e segurança do titular"],
+  "direitos_art18": ["confirmação da existência de tratamento", "acesso", "correção", "anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados em desconformidade", "portabilidade", "eliminação dos dados tratados com consentimento", "informação sobre compartilhamento", "informação sobre a possibilidade de não consentir", "revogação do consentimento"],
+  "copias_tipos": ["base", "replica", "cache", "log", "backup", "fila", "analitico", "lakehouse", "terceiro", "modelo_ia", "prompt", "exportacao"],
+  "copias_com_operador": ["terceiro", "modelo_ia", "prompt", "exportacao"],
+  "tecnicas_pseudonimizacao": ["tokenização", "hash com chave (HMAC)", "criptografia com chave separada", "mascaramento"],
+  "tecnicas_anonimizacao": ["agregação", "k-anonimato", "privacidade diferencial", "supressão de quase-identificadores"],
+  "linddun": ["Linkability", "Identifiability", "Non-repudiation", "Detectability", "Disclosure of information", "Unawareness", "Non-compliance"],
+  "ripd_gatilhos": ["sensivel", "menor", "decisao_automatizada", "modelo_ia", "larga_escala"],
+  "prazo_comunicacao_anpd": "verificar a regulamentação vigente; o prazo é definido pelo DPO com base na resolução da ANPD",
+  "destinatarios": {"controle": "lgpd-privacy-review", "base": "DPO / privacidade", "dev": "Dev (dono da correção)", "juridico": "Jurídico", "seguranca": "Segurança", "arq": "Arquiteto / tech lead", "spec": "Spec-writing (classe de dado)"}
+}

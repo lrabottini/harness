@@ -1,0 +1,5 @@
+<testsuite name="cancelamento" tests="3" failures="0" skipped="0">
+  <testcase classname="tests.unitarios.test_regras" name="test_cancela_pago" time="0.01"/>
+  <testcase classname="tests.unitarios.test_regras" name="test_recusa_enviado" time="0.01"/>
+  <testcase classname="tests.unitarios.test_regras" name="test_transicao" time="0.01"><failure message="timeout ao aguardar evento">Timeout</failure></testcase>
+</testsuite>

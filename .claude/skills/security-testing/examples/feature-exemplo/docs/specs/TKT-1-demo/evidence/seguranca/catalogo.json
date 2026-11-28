@@ -1,0 +1,184 @@
+{
+ "feature": "TKT-1-demo",
+ "casos": [
+  {
+   "id": "SEC-AUT-001",
+   "tipo": "autorizacao",
+   "origem": "AUT-Cliente",
+   "descricao": "Cliente executa ‘Cancelar pedido próprio’: deve ser permitido e registrado",
+   "esperado": "permite",
+   "wstg": "WSTG-ATHZ-04 (IDOR/BOLA)",
+   "asvs": "V4 controle de acesso",
+   "attck": "T1190",
+   "cwe": "CWE-639",
+   "prioridade": "P1",
+   "extra": {}
+  },
+  {
+   "id": "SEC-AUT-002",
+   "tipo": "autorizacao",
+   "origem": "AUT-Cliente",
+   "descricao": "Cliente tenta ‘Cancelar pedido de outro’ sem permissão: deve negar sem revelar existência",
+   "esperado": "nega",
+   "wstg": "WSTG-ATHZ-04 (IDOR/BOLA)",
+   "asvs": "V4 controle de acesso",
+   "attck": "T1190",
+   "cwe": "CWE-639",
+   "prioridade": "P1",
+   "extra": {}
+  },
+  {
+   "id": "SEC-AUT-003",
+   "tipo": "autorizacao",
+   "origem": "AUT-Operação",
+   "descricao": "Operação executa ‘Cancelar pedido próprio’: deve ser permitido e registrado",
+   "esperado": "permite",
+   "wstg": "WSTG-ATHZ-04 (IDOR/BOLA)",
+   "asvs": "V4 controle de acesso",
+   "attck": "T1190",
+   "cwe": "CWE-639",
+   "prioridade": "P1",
+   "extra": {}
+  },
+  {
+   "id": "SEC-AUT-004",
+   "tipo": "autorizacao",
+   "origem": "AUT-Operação",
+   "descricao": "Operação executa ‘Cancelar pedido de outro’: deve ser permitido e registrado",
+   "esperado": "permite",
+   "wstg": "WSTG-ATHZ-04 (IDOR/BOLA)",
+   "asvs": "V4 controle de acesso",
+   "attck": "T1190",
+   "cwe": "CWE-639",
+   "prioridade": "P1",
+   "extra": {}
+  },
+  {
+   "id": "SEC-AUTH-001",
+   "tipo": "autenticacao",
+   "origem": "OP-001",
+   "descricao": "OP-001 sem credencial ou com token adulterado/expirado: deve recusar",
+   "esperado": "nega",
+   "wstg": "WSTG-ATHN (autenticação)",
+   "asvs": "V2 autenticação",
+   "attck": "T1078",
+   "cwe": "CWE-287",
+   "prioridade": "P1",
+   "extra": {}
+  },
+  {
+   "id": "SEC-INJ-001",
+   "tipo": "injecao",
+   "origem": "OP-001",
+   "descricao": "OP-001 com payload de injeção nas entradas (SQL, comando, caracteres de controle): deve tratar sem executar",
+   "esperado": "nega",
+   "wstg": "WSTG-INPV-05 (SQL e NoSQL)",
+   "asvs": "V5 validação e codificação",
+   "attck": "T1190",
+   "cwe": "CWE-89",
+   "prioridade": "P1",
+   "extra": {}
+  },
+  {
+   "id": "SEC-XSS-001",
+   "tipo": "xss",
+   "origem": "OP-001",
+   "descricao": "OP-001 com marcação de script nas entradas refletidas em resposta ou tela: deve codificar",
+   "esperado": "nao-vaza",
+   "wstg": "WSTG-INPV-01 (XSS refletido)",
+   "asvs": "V5 validação e codificação",
+   "attck": "T1190",
+   "cwe": "CWE-79",
+   "prioridade": "P1",
+   "extra": {}
+  },
+  {
+   "id": "SEC-LGP-001",
+   "tipo": "lgpd",
+   "origem": "DADO-id_cliente",
+   "descricao": "O campo id_cliente não aparece em log, erro ou resposta indevida",
+   "esperado": "nao-vaza",
+   "wstg": "WSTG-ERRH e WSTG-CONF (exposição)",
+   "asvs": "V7 log e V8 dados",
+   "attck": "sem técnica direta",
+   "cwe": "CWE-532",
+   "prioridade": "P1",
+   "extra": {}
+  },
+  {
+   "id": "SEC-LGP-002",
+   "tipo": "lgpd",
+   "origem": "DADO-data_cancelamento",
+   "descricao": "O campo data_cancelamento não aparece em log, erro ou resposta indevida",
+   "esperado": "nao-vaza",
+   "wstg": "WSTG-ERRH e WSTG-CONF (exposição)",
+   "asvs": "V7 log e V8 dados",
+   "attck": "sem técnica direta",
+   "cwe": "CWE-532",
+   "prioridade": "P1",
+   "extra": {}
+  },
+  {
+   "id": "SEC-DEP-001",
+   "tipo": "dependencia",
+   "origem": "CADEIA",
+   "descricao": "SBOM (CycloneDX) gerado para o artefato e dependências versionadas",
+   "esperado": "presente",
+   "wstg": "WSTG-CONF (componentes)",
+   "asvs": "V14 configuração",
+   "attck": "T1195",
+   "cwe": "CWE-1104",
+   "prioridade": "P2",
+   "extra": {
+    "artefato": "sbom"
+   }
+  },
+  {
+   "id": "SEC-SEG-001",
+   "tipo": "segredo",
+   "origem": "SEGREDOS",
+   "descricao": "Varredura de segredos no histórico do diff e no repositório: nenhum achado sem rotação",
+   "esperado": "presente",
+   "wstg": "WSTG-CONF (configuração)",
+   "asvs": "V2 e V6 (credenciais e criptografia)",
+   "attck": "T1552",
+   "cwe": "CWE-798",
+   "prioridade": "P1",
+   "extra": {}
+  }
+ ],
+ "ameacas": [
+  {
+   "id": "AMEA-001",
+   "componente": "OP-001",
+   "ameaca": "Elevation of privilege: cliente cancela pedido de outro",
+   "controle": "autorização por objeto no servidor",
+   "teste": "SEC-AUT-002",
+   "status": "mitigada"
+  },
+  {
+   "id": "AMEA-002",
+   "componente": "OP-001",
+   "ameaca": "Tampering: entrada com payload de injeção",
+   "controle": "validação por allowlist e consulta parametrizada",
+   "teste": "SEC-INJ-001",
+   "status": "mitigada"
+  },
+  {
+   "id": "AMEA-003",
+   "componente": "cancelamento",
+   "ameaca": "Disclosure: id_cliente em log (LINDDUN: Disclosure)",
+   "controle": "mascaramento de id_cliente",
+   "teste": "SEC-LGP-001",
+   "status": "mitigada"
+  },
+  {
+   "id": "AMEA-004",
+   "componente": "dependências",
+   "ameaca": "Tampering: pacote com versão vulnerável",
+   "controle": "SBOM e versões fixadas",
+   "teste": "SEC-DEP-001",
+   "status": "em andamento"
+  }
+ ]
+}

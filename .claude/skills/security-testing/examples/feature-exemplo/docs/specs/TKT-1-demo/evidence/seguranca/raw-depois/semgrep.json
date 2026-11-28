@@ -1,0 +1,1 @@
+{"results": [{"check_id": "csharp.crypto.md5", "path": "src/pedidos/Assinatura.cs", "start": {"line": 15}, "extra": {"severity": "INFO", "message": "Uso de MD5 para checagem de integridade", "metadata": {"cwe": ["CWE-327"]}}}]}

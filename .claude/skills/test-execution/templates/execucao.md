@@ -1,0 +1,11 @@
+# Execução — <ticket>-<slug>
+- comando:
+- commit:
+- runtime:
+- dependencias: (hash do lockfile)
+- data: AAAA-MM-DD
+- etapa: commit | pr | merge | noturno | release
+- ambiente: (paridade, CI, local; versões de banco e serviços)
+- ordem: fixa | aleatoria
+- seed: (obrigatória se ordem aleatória)
+- resultado: N executados, N passaram, N falharam, N ignorados (cada ignorado com ticket)

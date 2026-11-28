@@ -1,0 +1,1 @@
+feat(pedido): cancela pedido pago (RF-001, CEN-001)

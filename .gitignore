@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.tfstate*
+*.tfvars
+secrets/
+__pycache__/
+coverage/

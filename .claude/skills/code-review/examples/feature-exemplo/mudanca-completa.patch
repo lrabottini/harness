@@ -1,0 +1,25 @@
+diff --git a/src/pedidos/cancelamento.py b/src/pedidos/cancelamento.py
+--- a/src/pedidos/cancelamento.py
++++ b/src/pedidos/cancelamento.py
+@@ -1,4 +1,12 @@
+ PRAZO_BOLETO_HORAS = 24
+
++def pode_cancelar(pedido, horas_desde_envio):
++    if pedido.status == "PAGO":
++        return True
++    if pedido.status == "ENVIADO" and pedido.pagamento == "boleto":
++        return horas_desde_envio <= PRAZO_BOLETO_HORAS
++    return False
++
+ def cancelar(pedido):
+     return pedido
+diff --git a/tests/unitarios/test_cancelamento.py b/tests/unitarios/test_cancelamento.py
+--- a/tests/unitarios/test_cancelamento.py
++++ b/tests/unitarios/test_cancelamento.py
+@@ -1,2 +1,6 @@
+ # CEN-001
++def test_pago_pode_cancelar():
++    assert pode_cancelar(pago_pedido(), horas_desde_envio=0) is True
++
++def test_boleto_fora_da_janela_nao_cancela():
++    assert pode_cancelar(boleto_enviado(), horas_desde_envio=25) is False

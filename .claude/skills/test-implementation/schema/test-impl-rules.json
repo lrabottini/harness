@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "_comment": "Regras do tests_check.py. Limites e destinatários podem ser adaptados à empresa (copie para docs/test-impl-rules.json).",
+  "mock_max_por_teste": 3,
+  "test_max_linhas": 60,
+  "ticket_window_linhas": 3,
+  "fail_markers": ["FAIL", "Failed", "✗", "AssertionError", "expected", "esperado", "assert"],
+  "setup_error_patterns": ["ImportError", "ModuleNotFoundError", "SyntaxError", "NameError", "Cannot find module", "error TS", "CS0246", "CS1002", "compilation failed", "No module named", "cannot find package"],
+  "niveis_por_pasta": {
+    "e2e": ["e2e"],
+    "integracao": ["integra"],
+    "unitario_proibido_em": ["e2e", "integra"]
+  },
+  "destinatarios": {
+    "cobertura": "QA / test lead",
+    "qualidade": "Dev (implementação de testes)",
+    "skip": "QA / test lead",
+    "pii": "DPO / privacidade",
+    "evidencia": "QA / test lead"
+  }
+}

@@ -1,0 +1,4 @@
+{"site": [{"@name": "https://paridade.exemplo", "alerts": [
+ {"pluginid": "40018", "name": "SQL Injection", "riskcode": "3", "cweid": "89", "instances": [{"uri": "https://paridade.exemplo/pedidos/P-100/cancelar"}]},
+ {"pluginid": "10038", "name": "Política de segurança de conteúdo ausente", "riskcode": "1", "cweid": "693", "instances": [{"uri": "https://paridade.exemplo/pedidos"}]}
+]}]}

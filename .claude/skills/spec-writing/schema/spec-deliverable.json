@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "_comment": "Modelo do 02-spec.md. Cada seção ausente e cada campo vazio vira pergunta, por destinatário. Para o modelo próprio da empresa, copie para docs/spec-schema.json. Chaves de campo sem acento, com underscore.",
+  "classes": ["pessoal", "sensivel", "menor", "financeiro", "publico"],
+  "sections": [
+    {"key": "contexto", "match": ["contexto"], "p": "bloqueante", "d": "PO / solicitante", "q": "Qual problema esta especificação resolve e qual métrica mostra que ele foi resolvido?", "why": "Sem objetivo mensurável não há critério para aceitar a entrega."},
+    {"key": "escopo", "match": ["escopo"], "p": "bloqueante", "d": "PO / solicitante", "q": "O que está dentro e fora desta especificação? O que fica para fase futura?", "why": "Escopo aberto é a principal causa de aumento silencioso de requisitos."},
+    {"key": "comportamentos", "match": ["comportamentos"], "p": "bloqueante", "d": "PO / solicitante", "q": "Quais comportamentos cobrem os requisitos RF confirmados?", "why": "Sem comportamento descrito não há o que implementar nem testar."},
+    {"key": "regras", "match": ["regras"], "p": "importante", "d": "Dono da regra de negócio", "q": "Quais regras de negócio (RN) governam o comportamento, e em quais combinações de condições elas mudam o resultado?", "why": "Regra sem tabela de decisão gera caso não tratado."},
+    {"key": "contratos", "match": ["contratos"], "p": "bloqueante", "d": "PO / solicitante", "q": "Quais operações ou mensagens (OP/MSG) expõem o comportamento? Se não há interface, registre a justificativa.", "why": "O modelo canônico é a fonte de todo contrato, qualquer que seja o formato."},
+    {"key": "dados", "match": ["modelo de dados"], "p": "bloqueante", "d": "DPO / privacidade", "q": "Quais campos existem, e qual a classe de cada um (pessoal, sensível, menor, financeiro ou público) com a retenção?", "why": "A classe define controles e base legal antes da arquitetura."},
+    {"key": "erros", "match": ["erros"], "p": "importante", "d": "PO / solicitante", "q": "Quais erros e casos de borda precisam de tratamento explícito?", "why": "Erros não descritos viram comportamento improvisado."},
+    {"key": "slo", "match": ["metas de rnf", "sli"], "p": "bloqueante", "d": "Arquiteto / tech lead", "q": "Quais metas de RNF viram SLI e SLO numéricos, com janela e condição de medição?", "why": "Meta sem número não tem critério de aceitação."},
+    {"key": "autorizacao", "match": ["autorizacao"], "p": "bloqueante", "d": "Segurança", "q": "Qual papel pode executar cada ação, e o que acontece com quem não tem permissão?", "why": "Matriz de autorização é o insumo do teste de abuso."},
+    {"key": "criterios", "match": ["criterios"], "p": "bloqueante", "d": "PO / solicitante", "q": "Qual exemplo concreto mostra que cada RF está correto? Use Dado/Quando/Então com valores.", "why": "Critério com valores vira cenário de teste sem interpretação."},
+    {"key": "decisoes", "match": ["decisoes"], "p": "importante", "d": "Arquiteto / tech lead", "q": "Quais decisões técnicas ficam para a arquitetura? Cada uma precisa de DA-xxx e do RNF que deve atender.", "why": "Decisão sem RNF não tem critério para ser escolhida."},
+    {"key": "rastreabilidade", "match": ["rastreabilidade"], "p": "importante", "d": "PO / solicitante", "q": "Como cada RF, OP e MSG se liga a regras e cenários de teste?", "why": "Sem rastreio, mudança não tem teste associado."},
+    {"key": "questoes", "match": ["questoes"], "p": "importante", "d": "PO / solicitante", "q": "Quais questões continuam abertas, com dono e prazo?", "why": "Questão aberta sem dono nunca é fechada."}
+  ],
+  "blocks": {
+    "RF": {
+      "section": "comportamentos",
+      "fields": {
+        "pre_condicoes": {"p": "bloqueante", "d": "PO / solicitante", "q": "Quais condições precisam ser verdadeiras para {id} começar?", "why": "Sem pré-condição o fluxo não tem ponto de partida testável."},
+        "fluxo_principal": {"p": "bloqueante", "d": "PO / solicitante", "q": "Qual é o fluxo principal de {id}, do gatilho ao resultado?", "why": "O fluxo principal é a base do cenário positivo."},
+        "pos_condicoes": {"p": "bloqueante", "d": "PO / solicitante", "q": "Qual estado do sistema e dos dados deve existir ao final de {id}?", "why": "Pós-condição é o que o teste verifica."},
+        "alternativas": {"p": "importante", "d": "PO / solicitante", "q": "Quais alternativas e falhas de {id} existem (perfil, canal, condição)?", "why": "Caminho não descrito vira defeito em produção."}
+      }
+    },
+    "OP": {
+      "section": "contratos",
+      "fields": {
+        "direcao": {"p": "bloqueante", "d": "PO / solicitante", "q": "{id} é entrada ou saída do sistema, e para quem?", "why": "Direção define quem valida e quem responde."},
+        "ator": {"p": "bloqueante", "d": "PO / solicitante", "q": "Quem chama {id}: usuário, sistema externo ou processo interno?", "why": "O ator define autenticação e permissão."},
+        "autenticacao": {"p": "bloqueante", "d": "Segurança", "q": "Como {id} autentica quem chama, e quais escopos ou papéis exige?", "why": "Autenticação ausente é a falha mais comum em contrato."},
+        "entradas": {"p": "bloqueante", "d": "PO / solicitante", "q": "Quais entradas de {id} são obrigatórias, com tipo, limite e formato?", "why": "Entrada sem limite não tem validação testável."},
+        "saidas": {"p": "bloqueante", "d": "PO / solicitante", "q": "O que {id} devolve em caso de sucesso, com campos e tipos?", "why": "Saída indefinida impede a integração."},
+        "erros": {"p": "bloqueante", "d": "PO / solicitante", "q": "Quais erros {id} pode devolver, e em qual condição cada um ocorre?", "why": "Erro sem condição não tem teste de falha."},
+        "idempotencia": {"p": "bloqueante", "d": "PO / solicitante", "q": "{id} pode ser repetida com segurança? Qual chave identifica a repetição?", "why": "Repetição sem idempotência duplica efeitos em caso de retentativa."},
+        "efeitos": {"p": "bloqueante", "d": "PO / solicitante", "q": "Quais dados e sistemas {id} altera ao concluir?", "why": "Efeito não declarado é o que o teste de integração não verifica."},
+        "versao": {"p": "importante", "d": "Arquiteto / tech lead", "q": "Qual a versão de {id} e como ela evolui sem quebrar quem já consome?", "why": "Mudança que quebra consumidor exige versionamento."},
+        "exemplo": {"p": "importante", "d": "PO / solicitante", "q": "Forneça um exemplo sintético de entrada e saída de {id}, para o caminho principal e para um erro.", "why": "Exemplo concreto é o primeiro teste de contrato."}
+      }
+    },
+    "MSG": {
+      "section": "contratos",
+      "fields": {
+        "produtor": {"p": "bloqueante", "d": "PO / solicitante", "q": "Quem produz {id} e em qual condição exata?", "why": "Sem condição de emissão não há teste de disparo."},
+        "consumidores": {"p": "importante", "d": "PO / solicitante", "q": "Quem consome {id} e o que cada consumidor faz com ela?", "why": "Consumidor desconhecido não é avisado de mudança."},
+        "momento_de_emissao": {"p": "bloqueante", "d": "PO / solicitante", "q": "Em que momento exato {id} é emitida?", "why": "Emissão antes ou depois do efeito gera inconsistência."},
+        "conteudo": {"p": "bloqueante", "d": "DPO / privacidade", "q": "Quais campos {id} carrega, e qual a classe de cada um?", "why": "Mensagem é transferência de dado pessoal quando carrega identificadores."},
+        "garantia_de_entrega": {"p": "bloqueante", "d": "PO / solicitante", "q": "{id} precisa de entrega no máximo uma vez, pelo menos uma vez ou efetivamente uma vez? O que significa efetivo aqui?", "why": "A garantia muda o tratamento de duplicidade do consumidor."},
+        "ordenacao": {"p": "importante", "d": "PO / solicitante", "q": "{id} precisa de ordem entre mensagens? Por qual chave?", "why": "Ordem não garantida corrompe estado em consumidor."},
+        "tratamento_de_falha": {"p": "bloqueante", "d": "PO / solicitante", "q": "O que acontece quando o consumidor não processa {id}: reprocessa, isola ou alerta?", "why": "Falha sem destino definido perde a mensagem."},
+        "evolucao": {"p": "importante", "d": "Arquiteto / tech lead", "q": "Como um campo novo de {id} é adicionado sem quebrar consumidores atuais?", "why": "Evolução sem regra quebra consumidores silenciosamente."},
+        "exemplo": {"p": "importante", "d": "PO / solicitante", "q": "Forneça um exemplo sintético de {id}.", "why": "Exemplo concreto é o primeiro teste de contrato."}
+      }
+    }
+  },
+  "tech_terms": ["\\bkafka\\b", "\\brabbitmq\\b", "\\bredis\\b", "\\bsql server\\b", "\\boracle\\b", "\\bpostgres(ql)?\\b", "\\bmysql\\b", "\\bmongodb\\b", "\\bsoap\\b", "\\bwsdl\\b", "\\bgrpc\\b", "\\bgraphql\\b", "\\bprotobuf\\b", "\\bkubernetes\\b", "\\bdocker\\b", "\\blambda\\b", "\\bspring\\b", "\\breact\\b", "\\bangular\\b", "\\bnode\\.?js\\b", "\\bc#", "\\.net\\b", "\\bjava\\b", "\\bmicrosservi", "\\bcron\\b", "\\bapi gateway\\b", "\\brest\\b", "\\bjson\\b", "\\bxml\\b"],
+  "vague": ["rápido", "rapidamente", "simples", "fácil", "amigável", "intuitivo", "adequado", "apropriado", "suficiente", "robusto", "escalável", "seguro", "flexível", "eficiente", "otimizado", "tempo real", "imediatamente", "quando necessário", "se aplicável", "conforme necessário", "etc", "entre outros", "e/ou", "sempre", "nunca", "todos"]
+}

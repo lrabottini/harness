@@ -1,0 +1,16 @@
+diff --git a/src/pedidos/cancelamento.py b/src/pedidos/cancelamento.py
+--- a/src/pedidos/cancelamento.py
++++ b/src/pedidos/cancelamento.py
+@@ -1,2 +1,6 @@
+ def cancelar(pedido):
++    if pedido.status != "PAGO":
++        raise ValueError("PED-409")
++    logger.info("pedido cancelado", extra={"pedido": pedido.id_pedido})
+     return pedido
+diff --git a/tests/unitarios/test_cancelamento.py b/tests/unitarios/test_cancelamento.py
+--- a/tests/unitarios/test_cancelamento.py
++++ b/tests/unitarios/test_cancelamento.py
+@@ -1,2 +1,4 @@
+ # CEN-001
++def test_cancela_pago():
++    assert cancelar(pago).status == "CANCELADO"

@@ -1,0 +1,11 @@
+# INC-NNN · título
+- origem: <fase onde deveria ter sido pego>
+- detectada: <fase onde foi pego>
+- status: aberto | fechado
+- feature: <ticket>-<slug>
+- dados envolvidos: <campos e classes, sem valores>
+- titulares afetados: <quantidade aproximada e categoria>
+- anpd: comunicada em AAAA-MM-DD | não necessária, motivo (decisão do DPO)
+- titulares_comunicados: sim em AAAA-MM-DD | não aplicável, motivo
+- FAL: <FAL-NNN, se escapou de fase anterior>
+- medidas: contenção, erradicação, recuperação

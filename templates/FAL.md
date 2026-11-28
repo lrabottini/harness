@@ -1,0 +1,15 @@
+# FAL-NNN · título curto
+- data: AAAA-MM-DD
+- feature: <ticket>-<slug> (ou DEMANDA-... / harness)
+- origem: <fase onde deveria ter sido pega, um de: requirements-analysis | spec-writing | solution-architecture | test-scenarios | test-implementation | feature-development | test-execution | security-testing | lgpd-privacy-review | code-review | product-technical-docs | sdlc-flow>
+- detectada: <fase onde foi pega, mesmo conjunto>
+- tipo: requisito | especificacao | arquitetura | cenario | teste | codigo | execucao | seguranca | privacidade | processo | ferramenta
+- severidade: alta | media | baixa
+- status: aberta | tratada
+- descricao: o que aconteceu, com impacto
+- evidencia: arquivo, log, commit, ticket, medição
+- causa_raiz: em uma frase (5 porquês aplicados)
+- gap_do_processo: qual regra, checagem, fase ou template deveria ter barrado, e por que não barrou
+- correcao_imediata: o que foi feito na feature para resolver este caso
+- acao: ACAO-NNN (uma ou mais, separadas por vírgula) | nenhuma (somente em severidade baixa, com justificativa)
+- justificativa: (obrigatória se acao = nenhuma)

@@ -1,0 +1,13 @@
+<testsuite name="seguranca" tests="11" failures="0" skipped="0">
+  <testcase classname="tests.seguranca.test_autorizacao" name="test_SEC_AUT_001_cliente_cancela_proprio_pedido"/>
+  <testcase classname="tests.seguranca.test_autorizacao" name="test_SEC_AUT_002_cliente_nao_cancela_pedido_alheio"/>
+  <testcase classname="tests.seguranca.test_autorizacao" name="test_SEC_AUT_003_operacao_cancela_proprio"/>
+  <testcase classname="tests.seguranca.test_autorizacao" name="test_SEC_AUT_004_operacao_cancela_qualquer"/>
+  <testcase classname="tests.seguranca.test_autenticacao" name="test_SEC_AUTH_001_sem_token_recusa"/>
+  <testcase classname="tests.seguranca.test_entradas" name="test_SEC_INJ_001_payload_sql_nao_executa"/>
+  <testcase classname="tests.seguranca.test_entradas" name="test_SEC_XSS_001_marcacao_codificada"/>
+  <testcase classname="tests.seguranca.test_log" name="test_SEC_LGP_001_id_cliente_fora_do_log"/>
+  <testcase classname="tests.seguranca.test_log" name="test_SEC_LGP_002_data_cancelamento_retencao"/>
+  <testcase classname="tests.seguranca.test_cadeia" name="test_SEC_CFG_001_ameaca_001_controle"/>
+  <testcase classname="tests.seguranca.test_cadeia" name="test_SEC_SEG_001_varredura_segredos"/>
+</testsuite>

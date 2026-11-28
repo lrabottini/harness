@@ -1,0 +1,5 @@
+diff --git a/src/pedidos/Cancelamento.cs b/src/pedidos/Cancelamento.cs
+--- a/src/pedidos/Cancelamento.cs
++++ b/src/pedidos/Cancelamento.cs
+@@ -1 +1,2 @@
++    logger.info("cancelado", id_cliente);

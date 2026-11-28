@@ -1,0 +1,4 @@
+src/pedidos/**
+tests/**
+migrations/**
+openapi.yaml

@@ -1,0 +1,1 @@
+{"site": [{"@name": "https://paridade.exemplo", "alerts": [{"pluginid": "10038", "name": "Política de segurança de conteúdo ausente", "riskcode": "1", "cweid": "693", "instances": [{"uri": "https://paridade.exemplo/pedidos"}]}]}]}

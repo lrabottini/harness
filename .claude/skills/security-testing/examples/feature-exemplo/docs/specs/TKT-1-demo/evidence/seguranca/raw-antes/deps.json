@@ -1,0 +1,5 @@
+{"dependencies": [
+ {"name": "Newtonsoft.Json", "version": "9.0.1", "manifest": "src/pedidos/pedidos.csproj",
+  "vulns": [{"id": "GHSA-5crp-9r3c-p9vr", "severity": "HIGH", "fix_versions": ["13.0.1"]}]},
+ {"name": "System.Text.Json", "version": "8.0.0", "manifest": "src/pedidos/pedidos.csproj", "vulns": []}
+]}

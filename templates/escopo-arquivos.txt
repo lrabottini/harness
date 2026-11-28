@@ -1,0 +1,3 @@
+# Escopo da feature: um padrão de caminho por linha (glob). Linhas com # são comentário.
+# Criado no início da implementação e aprovado junto com a arquitetura (G2).
+# Ex.: src/pedidos/**  tests/**  migrations/**

@@ -1,0 +1,477 @@
+{
+ "version": 1,
+ "_comment": "Modelo do entregável 01-requirements.md. Cada campo exigido gera uma pergunta quando está vazio. Para usar o modelo da sua empresa, copie este arquivo para docs/requirements-schema.json e ajuste campos, prioridades e perguntas.",
+ "dest_keys": {
+  "PO / solicitante": [
+   "produto",
+   "escopo",
+   "solicitante",
+   "patrocinador"
+  ],
+  "DPO / privacidade": [
+   "privacidade",
+   "dpo",
+   "lgpd"
+  ],
+  "Dono da regra de negócio": [
+   "regra",
+   "negocio",
+   "especialista"
+  ],
+  "Arquiteto / tech lead": [
+   "arquitet",
+   "tech lead",
+   "tecnic",
+   "engenharia"
+  ],
+  "Segurança": [
+   "seguranca",
+   "appsec"
+  ],
+  "Decisor": [
+   "decisor",
+   "patrocinador",
+   "diretor",
+   "gerente"
+  ]
+ },
+ "source_types": [
+  "codigo",
+  "itsm",
+  "video",
+  "voz",
+  "documento",
+  "conversa",
+  "resposta"
+ ],
+ "sections": [
+  {
+   "name": "Contexto e objetivo",
+   "kind": "text",
+   "min_chars": 40,
+   "p": "bloqueante",
+   "d": "PO / solicitante",
+   "q": "Qual é o problema de negócio e qual resultado mensurável (métrica e meta) mostra que a demanda deu certo?",
+   "why": "Sem objetivo mensurável não dá para priorizar, cortar escopo nem validar a entrega (G0)."
+  },
+  {
+   "name": "Partes interessadas",
+   "kind": "table",
+   "min_rows": 1,
+   "p": "importante",
+   "d": "PO / solicitante",
+   "q": "Quem decide, quem usa e quem é impactado (papéis, não nomes)? Quem responde por regras de negócio, segurança e privacidade?",
+   "why": "Define para quem cada pergunta vai. Sem isso as dúvidas ficam sem dono."
+  },
+  {
+   "name": "Escopo",
+   "kind": "escopo",
+   "p": "bloqueante",
+   "d": "PO / solicitante",
+   "qs": {
+    "dentro": "O que está explicitamente dentro do escopo desta entrega?",
+    "fora": "O que está explicitamente fora do escopo? E o que fica para uma fase futura?"
+   },
+   "why": "Escopo aberto é a principal causa de aumento silencioso de requisitos."
+  },
+  {
+   "name": "Glossário",
+   "kind": "text",
+   "min_chars": 10,
+   "p": "desejável",
+   "d": "PO / solicitante",
+   "q": "Quais termos têm significado específico para o negócio (ex.: ‘pedido ativo’, ‘cliente inadimplente’)? Preciso da definição de cada um.",
+   "why": "Termos ambíguos geram requisitos diferentes para pessoas diferentes."
+  },
+  {
+   "name": "Riscos e dependências",
+   "kind": "text",
+   "min_chars": 10,
+   "p": "desejável",
+   "d": "Arquiteto / tech lead",
+   "q": "Há dependências de outros times, sistemas, prazos legais ou decisões pendentes que podem bloquear a entrega?",
+   "why": "Risco não declarado vira atraso na fase de arquitetura."
+  }
+ ],
+ "types": {
+  "RF": {
+   "required": {
+    "descricao": {
+     "p": "bloqueante",
+     "d": "PO / solicitante",
+     "q": "Descreva em uma frase, do ponto de vista de quem usa, o que o sistema deve fazer em {id} ({titulo}).",
+     "why": "Sem descrição verificável não há especificação nem teste."
+    },
+    "ator": {
+     "p": "bloqueante",
+     "d": "PO / solicitante",
+     "q": "Quem executa ou dispara {id}? Informe o papel. Existe mais de um perfil com permissões diferentes?",
+     "why": "O ator define permissões, cenários de autorização e a interface."
+    },
+    "gatilho": {
+     "p": "bloqueante",
+     "d": "PO / solicitante",
+     "q": "O que dispara {id}: ação do usuário, evento, horário ou integração? Em que momento exato?",
+     "why": "O gatilho define o fluxo principal e os cenários de falha."
+    },
+    "resultado": {
+     "p": "bloqueante",
+     "d": "PO / solicitante",
+     "q": "Qual é o estado final observável quando {id} dá certo? O que muda no sistema e o que o ator vê?",
+     "why": "Sem resultado observável não há como escrever o critério de aceite."
+    },
+    "criterio_aceite": {
+     "p": "bloqueante",
+     "d": "PO / solicitante",
+     "q": "Qual exemplo concreto mostra que {id} está correto? Passe os valores reais no formato Dado/Quando/Então.",
+     "why": "O critério de aceite vira o cenário de teste (CEN) do RF.",
+     "fmt": "Dado … Quando … Então … (com valores)"
+    },
+    "prioridade": {
+     "p": "importante",
+     "d": "PO / solicitante",
+     "q": "Qual a prioridade de {id} (Must, Should, Could, Won’t) e qual o motivo?",
+     "why": "A prioridade decide o que cortar se o prazo apertar.",
+     "fmt": "Must | Should | Could | Won’t + motivo"
+    },
+    "dados_pessoais": {
+     "p": "bloqueante",
+     "d": "DPO / privacidade",
+     "q": "{id} trata dados pessoais? Se sim, liste cada campo com a classe (pessoal, sensível, menor, financeiro) e a finalidade. Se não, confirme ‘nenhum’.",
+     "why": "Alimenta o inventário da LGPD e decide se o DPO precisa entrar antes da arquitetura.",
+     "fmt": "nenhum | campo:classe:finalidade; …"
+    },
+    "status": {
+     "p": "importante",
+     "d": "PO / solicitante",
+     "q": "O status de {id} é rascunho ou confirmado?",
+     "why": "Só requisito confirmado entra na especificação."
+    },
+    "origem": {
+     "p": "bloqueante",
+     "d": "PO / solicitante",
+     "q": "Qual a origem de {id} (ticket, trecho de conversa com horário, arquivo:linha ou documento)? Informe a referência exata.",
+     "why": "Requisito sem origem não é rastreável nem defensável em auditoria.",
+     "fmt": "SRC-xx (âncora), ex.: SRC-01 (PAG-231#c4)"
+    },
+    "confianca": {
+     "p": "bloqueante",
+     "d": "PO / solicitante",
+     "q": "{id} é confirmado por alguém com autoridade, deduzido de uma fonte (inferido) ou é hipótese minha? Preciso marcar a confiança.",
+     "why": "Sem nível de confiança não dá para saber o que ainda precisa de confirmação.",
+     "fmt": "confirmado | inferido | hipotese"
+    }
+   },
+   "recommended": {
+    "permissao": {
+     "p": "importante",
+     "d": "Segurança",
+     "q": "Quem NÃO pode executar {id}? O que o sistema responde a quem tenta sem permissão?",
+     "why": "Gera os cenários de autorização e previne falhas de acesso."
+    },
+    "erros_e_bordas": {
+     "p": "importante",
+     "d": "PO / solicitante",
+     "q": "O que {id} deve fazer quando o dado é inválido, a dependência falha, há duplicidade, limite excedido ou concorrência?",
+     "why": "Casos de erro e borda são onde a maioria dos defeitos nasce."
+    },
+    "fluxos_alternativos": {
+     "p": "desejável",
+     "d": "PO / solicitante",
+     "q": "{id} tem caminhos alternativos (por exemplo, perfis, canais ou condições diferentes)?",
+     "why": "Evita fluxos descobertos só em produção."
+    }
+   }
+  },
+  "RNF": {
+   "required": {
+    "descricao": {
+     "p": "bloqueante",
+     "d": "PO / solicitante",
+     "q": "Descreva a qualidade esperada em {id} ({titulo}) em uma frase.",
+     "why": "Sem descrição não há o que medir."
+    },
+    "categoria": {
+     "p": "bloqueante",
+     "d": "Arquiteto / tech lead",
+     "q": "Qual a categoria de {id}: desempenho, disponibilidade, segurança, privacidade, acessibilidade, observabilidade, compatibilidade ou capacidade?",
+     "why": "A categoria alimenta a checagem de cobertura de qualidades."
+    },
+    "metrica": {
+     "p": "bloqueante",
+     "d": "Arquiteto / tech lead",
+     "q": "Qual o valor-alvo mensurável de {id}, com unidade e condição?",
+     "why": "Requisito não funcional sem número não é testável.",
+     "fmt": "valor + unidade + percentil/condição (ex.: p95 ≤ 800 ms com 200 req/s)"
+    },
+    "condicao_medicao": {
+     "p": "importante",
+     "d": "Arquiteto / tech lead",
+     "q": "Em que condição e como {id} será medido (carga, ambiente, ferramenta)?",
+     "why": "A medição define o teste de desempenho ou de carga."
+    },
+    "criterio_aceite": {
+     "p": "importante",
+     "d": "PO / solicitante",
+     "q": "Como validamos {id} na aceitação? Qual resultado de medição aprova?",
+     "why": "Vira cenário de teste não funcional."
+    },
+    "prioridade": {
+     "p": "importante",
+     "d": "PO / solicitante",
+     "q": "Qual a prioridade de {id} (Must, Should, Could, Won’t)?",
+     "why": "Ordena o corte em caso de prazo apertado."
+    },
+    "origem": {
+     "p": "bloqueante",
+     "d": "PO / solicitante",
+     "q": "Qual a origem de {id} (ticket, trecho de conversa com horário, arquivo:linha ou documento)? Informe a referência exata.",
+     "why": "Requisito sem origem não é rastreável nem defensável em auditoria.",
+     "fmt": "SRC-xx (âncora), ex.: SRC-01 (PAG-231#c4)"
+    },
+    "confianca": {
+     "p": "bloqueante",
+     "d": "PO / solicitante",
+     "q": "{id} é confirmado por alguém com autoridade, deduzido de uma fonte (inferido) ou é hipótese minha? Preciso marcar a confiança.",
+     "why": "Sem nível de confiança não dá para saber o que ainda precisa de confirmação.",
+     "fmt": "confirmado | inferido | hipotese"
+    }
+   }
+  },
+  "RN": {
+   "required": {
+    "descricao": {
+     "p": "bloqueante",
+     "d": "Dono da regra de negócio",
+     "q": "Qual é a regra de negócio {id} ({titulo}) em uma frase?",
+     "why": "Regra mal descrita vira bug de negócio."
+    },
+    "regra": {
+     "p": "bloqueante",
+     "d": "Dono da regra de negócio",
+     "q": "Qual é a regra exata de {id} como condição → decisão, cobrindo todas as combinações de casos?",
+     "why": "A regra vira tabela de decisão e testes unitários.",
+     "fmt": "tabela: condição | decisão"
+    },
+    "excecoes": {
+     "p": "importante",
+     "d": "Dono da regra de negócio",
+     "q": "{id} tem exceções, casos especiais ou clientes com tratamento diferente?",
+     "why": "Exceções não ditas aparecem como incidente depois."
+    },
+    "dono_regra": {
+     "p": "bloqueante",
+     "d": "PO / solicitante",
+     "q": "Quem é o dono da regra {id} e pode confirmá-la ou alterá-la?",
+     "why": "Sem dono, conflitos de regra não têm quem decida."
+    },
+    "criterio_aceite": {
+     "p": "bloqueante",
+     "d": "Dono da regra de negócio",
+     "q": "Qual exemplo numérico concreto confirma a regra {id}?",
+     "why": "Exemplos concretos viram casos de teste.",
+     "fmt": "Dado … Quando … Então … (com valores)"
+    },
+    "origem": {
+     "p": "bloqueante",
+     "d": "PO / solicitante",
+     "q": "Qual a origem de {id} (ticket, trecho de conversa com horário, arquivo:linha ou documento)? Informe a referência exata.",
+     "why": "Requisito sem origem não é rastreável nem defensável em auditoria.",
+     "fmt": "SRC-xx (âncora), ex.: SRC-01 (PAG-231#c4)"
+    },
+    "confianca": {
+     "p": "bloqueante",
+     "d": "PO / solicitante",
+     "q": "{id} é confirmado por alguém com autoridade, deduzido de uma fonte (inferido) ou é hipótese minha? Preciso marcar a confiança.",
+     "why": "Sem nível de confiança não dá para saber o que ainda precisa de confirmação.",
+     "fmt": "confirmado | inferido | hipotese"
+    }
+   },
+   "recommended": {
+    "vigencia": {
+     "p": "desejável",
+     "d": "Dono da regra de negócio",
+     "q": "A regra {id} vale desde quando? Ela muda com o tempo (calendário, contrato, lei)?",
+     "why": "Regras com vigência exigem versionamento."
+    }
+   }
+  },
+  "RC": {
+   "required": {
+    "descricao": {
+     "p": "bloqueante",
+     "d": "PO / solicitante",
+     "q": "Descreva a restrição {id} ({titulo}) em uma frase.",
+     "why": "Restrição sem descrição não é verificável."
+    },
+    "origem_restricao": {
+     "p": "bloqueante",
+     "d": "Decisor",
+     "q": "De onde vem a restrição {id}: lei, contrato, política interna ou decisão técnica? Qual documento ou decisor?",
+     "why": "Restrição sem origem pode ser só preferência e custar caro."
+    },
+    "flexibilidade": {
+     "p": "importante",
+     "d": "Decisor",
+     "q": "A restrição {id} é inegociável ou admite alternativa?",
+     "why": "Define o espaço de opções da arquitetura."
+    },
+    "dono": {
+     "p": "importante",
+     "d": "Decisor",
+     "q": "Quem é o dono da restrição {id}?",
+     "why": "Quem pode abrir uma exceção."
+    },
+    "origem": {
+     "p": "bloqueante",
+     "d": "PO / solicitante",
+     "q": "Qual a origem de {id} (ticket, trecho de conversa com horário, arquivo:linha ou documento)? Informe a referência exata.",
+     "why": "Requisito sem origem não é rastreável nem defensável em auditoria.",
+     "fmt": "SRC-xx (âncora), ex.: SRC-01 (PAG-231#c4)"
+    },
+    "confianca": {
+     "p": "bloqueante",
+     "d": "PO / solicitante",
+     "q": "{id} é confirmado por alguém com autoridade, deduzido de uma fonte (inferido) ou é hipótese minha? Preciso marcar a confiança.",
+     "why": "Sem nível de confiança não dá para saber o que ainda precisa de confirmação.",
+     "fmt": "confirmado | inferido | hipotese"
+    }
+   }
+  }
+ },
+ "nfr_categories": [
+  {
+   "key": "desempenho",
+   "p": "importante",
+   "d": "Arquiteto / tech lead",
+   "q": "Há expectativa de tempo de resposta ou vazão? Qual o valor aceitável (ex.: p95 em ms) e o volume esperado?"
+  },
+  {
+   "key": "disponibilidade",
+   "p": "importante",
+   "d": "Arquiteto / tech lead",
+   "q": "Qual a disponibilidade esperada e o que acontece se esta funcionalidade ficar fora do ar (impacto e RTO/RPO)?"
+  },
+  {
+   "key": "seguranca",
+   "p": "bloqueante",
+   "d": "Segurança",
+   "q": "Quais controles de segurança se aplicam (autenticação, autorização, auditoria, proteção contra abuso)? Se nenhum, justifique."
+  },
+  {
+   "key": "privacidade",
+   "p": "bloqueante",
+   "d": "DPO / privacidade",
+   "q": "Há requisito de privacidade (retenção, consentimento, mascaramento, direitos do titular)? Se nenhum dado pessoal é tratado, confirme."
+  },
+  {
+   "key": "acessibilidade",
+   "p": "importante",
+   "d": "PO / solicitante",
+   "q": "A interface deve atender a algum padrão de acessibilidade (ex.: WCAG 2.2 AA)? Se não houver interface, confirme."
+  },
+  {
+   "key": "observabilidade",
+   "p": "importante",
+   "d": "Arquiteto / tech lead",
+   "q": "O que precisa ser medido e alertado em produção (logs, métricas, alertas, SLO)?"
+  },
+  {
+   "key": "compatibilidade",
+   "p": "desejável",
+   "d": "Arquiteto / tech lead",
+   "q": "Há compatibilidade obrigatória (navegadores, versões de API, integrações, dados legados)?"
+  },
+  {
+   "key": "capacidade",
+   "p": "desejável",
+   "d": "Arquiteto / tech lead",
+   "q": "Qual o volume atual e o crescimento esperado (usuários, registros, requisições)?"
+  }
+ ],
+ "lexicon": {
+  "vague": [
+   "rápido",
+   "rapidamente",
+   "lento",
+   "simples",
+   "fácil",
+   "facilmente",
+   "amigável",
+   "intuitivo",
+   "adequado",
+   "apropriado",
+   "suficiente",
+   "robusto",
+   "escalável",
+   "seguro",
+   "flexível",
+   "eficiente",
+   "otimizado",
+   "moderno",
+   "melhor",
+   "performático",
+   "alta disponibilidade",
+   "tempo real",
+   "imediatamente",
+   "quando necessário",
+   "se aplicável",
+   "conforme necessário",
+   "normalmente",
+   "geralmente",
+   "etc",
+   "entre outros",
+   "e/ou",
+   "sempre",
+   "nunca",
+   "todos"
+  ],
+  "solution": [
+   "kafka",
+   "rabbitmq",
+   "redis",
+   "postgres",
+   "postgresql",
+   "mysql",
+   "mongodb",
+   "oracle",
+   "tabela",
+   "coluna",
+   "endpoint",
+   "microsservico",
+   "microservico",
+   "lambda",
+   "kubernetes",
+   "docker",
+   "react",
+   "angular",
+   "vue",
+   "java",
+   "python",
+   "node",
+   "cron",
+   "botao",
+   "modal"
+  ],
+  "pii": [
+   "cpf",
+   "cnpj",
+   "rg",
+   "email",
+   "e-mail",
+   "endereco",
+   "telefone",
+   "celular",
+   "nascimento",
+   "biometria",
+   "saude",
+   "diagnostico",
+   "localizacao",
+   "geolocalizacao",
+   "cartao",
+   "conta bancaria",
+   "salario",
+   "foto"
+  ]
+ }
+}
