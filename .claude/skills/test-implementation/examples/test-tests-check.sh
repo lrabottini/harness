@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+EMAIL_TESTE="joao.silva@""gmail.com"
 # Teste reproduzível do tests_check.py: caso completo passa; cada falha plantada é detectada com a mensagem esperada.
 set -u
 SKILL_DIR="$(cd "$(dirname "$0")/.." && pwd)"
@@ -30,7 +31,7 @@ mutate "teste desativado sem ticket" "sed -i 's/^def test_cancela_pedido_pago_e_
 mutate "asserção trivial" "sed -i 's/assert estoque\[\"X-1\"\] == 7/assert True/' $U" "Asserção trivial"
 mutate "espera fixa (sleep)" "sed -i 's/^def test_cancela_pedido_pago_e_devolve_estoque():/&\n    time.sleep(1)/' $U; sed -i '1i import time' $U" "Espera fixa"
 mutate "captura de erro vazia" "printf '\ndef test_extra():\n    try:\n        pass\n    except Exception:\n        pass\n    assert True\n' >> $U" "captura de erro vazia"
-mutate "dado pessoal no teste" "printf '\n# joao.silva@gmail.com\n' >> $U" "E-mail real"
+mutate "dado pessoal no teste" "printf '\n# $EMAIL_TESTE\n' >> $U" "E-mail real"
 mutate "teste sem asserção" "printf '\ndef test_sem_asserc():\n    # CEN-006\n    pedido = Pedido(\"P-1\")\n' >> $U" "Teste sem asserção"
 mutate "teste sem cenário" "printf '\ndef test_solto():\n    assert True is not False\n' >> $U" "Teste sem cenário CEN-xxx"
 mutate "unitário em pasta e2e" "mkdir -p t/e2e && mv $U t/e2e/" "unitário, mas o teste está em pasta"

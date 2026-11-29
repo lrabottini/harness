@@ -6,11 +6,21 @@ import json, re, subprocess, sys
 from pathlib import Path
 
 ALLOW = "harness:allow-synthetic"
-CFG = {}
-try:
-    CFG = json.loads((Path(__file__).parent.parent / "harness.config.json").read_text())
-except Exception:
-    pass
+def _carregar_config():
+    """Ordem: configuração do projeto do time, depois a do harness local, depois o padrão do plugin."""
+    import os
+    candidatos = [
+        Path(os.environ.get("CLAUDE_PROJECT_DIR", os.getcwd())) / ".claude" / "harness.config.json",
+        Path(__file__).parent.parent / "harness.config.json",
+        Path(__file__).parent.parent / "defaults" / "harness.config.json",
+    ]
+    for c in candidatos:
+        try:
+            return json.loads(c.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+    return {}
+CFG = _carregar_config()
 SAFE_MAIL = set(CFG.get("allowed_email_domains", ["example.com"]))
 
 def _cpf_ok(d):
@@ -66,7 +76,7 @@ def scan_text(text):
             if _cnpj_ok(re.sub(r"\D", "", m.group(0))): out.append(("high", "CNPJ válido", ln, m.group(0)[:2] + ".***"))
         for m in re.finditer(r"(?<!\d)(?:\d[ -]?){13,19}(?!\d)", line):
             if _luhn_ok(re.sub(r"\D", "", m.group(0))): out.append(("high", "Cartão (Luhn)", ln, "****"))
-        for m in re.finditer(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})", line):
+        for m in re.finditer(r"(?<![\w.])[A-Za-z0-9][A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})\b", line):  # parte local com 2+ caracteres: exclui decoradores como @pytest.mark.skip
             dom = m.group(1).lower()
             if not any(dom == s or dom.endswith("." + s) for s in SAFE_MAIL):
                 out.append(("high", "E-mail real (PII)", ln, "***@" + dom))

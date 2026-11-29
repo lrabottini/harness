@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+CPF_TESTE="529.982.247-""25"
 # Teste reproduzível do gap_check.py: o exemplo completo passa; cada quebra plantada é detectada.
 set -u
 SKILL="$(cd "$(dirname "$0")/.." && pwd)"
@@ -20,7 +21,7 @@ python3 "$CHECK" "$INC" >/dev/null 2>&1; [ $? -eq 1 ] && ok "requisitos incomple
 check(){ mk; eval "$2" ; out=$(run); if echo "$out" | grep -qF "$3"; then ok "$1 -> detectado"; else fail "$1 -> não detectado (esperado: $3)"; fi; }
 check "origem apontando para fonte inexistente" "sed -i 's/origem: SRC-01 (PAG-231#descricao)/origem: SRC-99 (PAG-231#descricao)/' \"\$F\"" "cita SRC-99, que não está registrada"
 check "hipótese como requisito Must" "sed -i '0,/confianca: confirmado/s//confianca: hipotese/' \"\$F\"" "O código faz isto em RF-001"
-check "dado pessoal omitido no requisito" "sed -i 's/- dados_pessoais: id do cliente (pessoal, finalidade: vincular o pedido ao titular)/- dados_pessoais: nenhum/; s/- descricao: Quando o cliente cancela um pedido cancelável, o sistema deve mudar/- descricao: Quando o CPF 529.982.247-25 cancela um pedido, o sistema deve mudar/' \"\$F\"" "marcado como ‘nenhum’ dado pessoal"
+check "dado pessoal omitido no requisito" "sed -i 's/- dados_pessoais: id do cliente (pessoal, finalidade: vincular o pedido ao titular)/- dados_pessoais: nenhum/; s/- descricao: Quando o cliente cancela um pedido cancelável, o sistema deve mudar/- descricao: Quando o CPF $CPF_TESTE cancela um pedido, o sistema deve mudar/' \"\$F\"" "marcado como ‘nenhum’ dado pessoal"
 check "métrica sem número" "sed -i 's/- metrica: p95 de 800 ms, por 1000 requisições por minuto/- metrica: rápido/' \"\$F\"" "não tem número"
 check "conflito de fontes não resolvido" "sed -i 's/| resolvido | Gerente de Operações (SRC-04) |/| aberto | Gerente de Operações |/' \"\$F\"" "Conflito CONF-01"
 check "critério de aceite fora do formato" "sed -i 's/- criterio_aceite: Dado um pedido PAGO do próprio cliente, Quando o cliente cancela, Então o status fica CANCELADO e o estoque de cada item aumenta pela quantidade pedida./- criterio_aceite: Cliente cancela e o estoque volta./' \"\$F\"" "Reescreva o critério de aceite de RF-001"

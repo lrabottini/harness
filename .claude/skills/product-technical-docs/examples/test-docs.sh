@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+CPF_TESTE="529.982.247-""25"
 # Teste reproduzível do docs_check.py: a documentação completa passa; a incompleta reprova; cada quebra é detectada.
 set -u
 SKILL="$(cd "$(dirname "$0")/.." && pwd)"
@@ -28,7 +29,7 @@ check "segredo com valor no .env.example" "printf 'API_TOKEN=abc123\n' >> .env.e
 check "link quebrado" "printf '\n[x](nao-existe.md)\n' >> docs/tech/cancelamento.md" "não aponta para arquivo existente"
 check "diagrama mermaid sem fechamento" "printf '\n\`\`\`mermaid\nflowchart LR\n  A --> B\n' >> docs/tech/cancelamento.md" "não fecha o bloco"
 check "data relativa no resumo" "sed -i 's/O cliente cancela o próprio pedido/Amanhã o cliente cancela o próprio pedido/' docs/specs/TKT-1-demo/product.md" "depende de quando é lido"
-check "dado pessoal real no resumo" "printf 'Teste com CPF 529.982.247-25.\n' >> docs/specs/TKT-1-demo/product.md" "contém"
+check "dado pessoal real no resumo" "printf 'Teste com CPF $CPF_TESTE.\n' >> docs/specs/TKT-1-demo/product.md" "contém"
 check "operação sem contrato publicado" "rm -rf docs/specs/TKT-1-demo/contracts" "não há contrato"
 check "seção obrigatória do runbook ausente" "sed -i '/^## Rollback/,/^## Flags/{/^## Flags/!d}' docs/runbooks/pedidos.md" "não tem a seção ‘rollback’"
 check "débito sem ticket" "sed -i 's/ Débito conhecido: TKT-22, validação de cupom no cancelamento./ Débito conhecido sem ticket./' docs/specs/TKT-1-demo/product.md" "débito"

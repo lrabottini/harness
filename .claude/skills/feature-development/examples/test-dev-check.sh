@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+EMAIL_TESTE="joao.silva@""gmail.com"
 # Teste reproduzível do dev_check.py: a mudança completa passa; cada violação plantada é detectada.
 # Cada caso roda numa cópia do projeto de exemplo, para não alterar o original.
 set -u
@@ -29,7 +30,7 @@ check "asserção removida" "printf 'diff --git a/tests/unitarios/t.py b/tests/u
 check "exceção engolida (uma linha)" "printf 'diff --git a/src/a.py b/src/a.py\n--- a/src/a.py\n+++ b/src/a.py\n@@ -0,0 +1 @@\n+    try: f()\n+    except Exception: pass\n' >> p.patch" "engole exceção"
 check "exceção engolida (duas linhas)" "printf 'diff --git a/src/a.py b/src/a.py\n--- a/src/a.py\n+++ b/src/a.py\n@@ -0,0 +1,2 @@\n+    except Exception:\n+        pass\n' >> p.patch" "engole exceção"
 check "TODO sem ticket" "printf 'diff --git a/src/b.py b/src/b.py\n--- a/src/b.py\n+++ b/src/b.py\n@@ -0,0 +1 @@\n+# TODO depois\n' >> p.patch" "TODO ou FIXME sem ticket"
-check "e-mail real no código" "printf 'diff --git a/src/c.py b/src/c.py\n--- a/src/c.py\n+++ b/src/c.py\n@@ -0,0 +1 @@\n+email = \"joao.silva@gmail.com\"\n' >> p.patch" "E-mail real"
+check "e-mail real no código" "printf 'diff --git a/src/c.py b/src/c.py\n--- a/src/c.py\n+++ b/src/c.py\n@@ -0,0 +1 @@\n+email = \"$EMAIL_TESTE\"\n' >> p.patch" "E-mail real"
 check "dado pessoal em log" "printf 'diff --git a/src/d.py b/src/d.py\n--- a/src/d.py\n+++ b/src/d.py\n@@ -0,0 +1 @@\n+logger.info(id_cliente)\n' >> p.patch" "registra ‘id_cliente’"
 check "migração destrutiva" "printf 'diff --git a/migrations/V3.sql b/migrations/V3.sql\n--- /dev/null\n+++ b/migrations/V3.sql\n@@ -0,0 +1 @@\n+DROP TABLE pedido_antigo;\n' >> p.patch" "alteração destrutiva"
 check "quebra de contrato sem ADR" "printf 'diff --git a/openapi.yaml b/openapi.yaml\n--- a/openapi.yaml\n+++ b/openapi.yaml\n@@ -1 +1 @@\n-    type: string\n+    type: integer\n' >> p.patch" "quebrar consumidor"

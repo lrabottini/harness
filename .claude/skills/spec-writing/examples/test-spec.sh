@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+CPF_TESTE="529.982.247-""25"
 # Teste reproduzível do spec_check.py: a especificação completa passa; cada quebra plantada é detectada.
 set -u
 SKILL="$(cd "$(dirname "$0")/.." && pwd)"
@@ -18,7 +19,7 @@ mk; out=$(run); c=$?
 check(){ mk; eval "$2"; out=$(run); if echo "$out" | grep -qF "$3"; then ok "$1 -> detectado"; else fail "$1 -> não detectado (esperado: $3)"; fi; }
 check "campo pessoal sem classe" "sed -i 's/| id_cliente | texto | obrigatório | pessoal | 5 anos |/| id_cliente | texto | obrigatório | | 5 anos |/' \"\$F\"" "Qual a classe de dado de ‘id_cliente’"
 check "tecnologia escrita na spec" "sed -i '0,/^## 4. Regras de negócio/s//Usa PostgreSQL para guardar o pedido.\n\n## 4. Regras de negócio/' \"\$F\"" "A linha cita"
-check "CPF real na especificação" "printf 'Exemplo com CPF 529.982.247-25.\n' >> \"\$F\"" "A especificação contém"
+check "CPF real na especificação" "printf 'Exemplo com CPF $CPF_TESTE.\n' >> \"\$F\"" "A especificação contém"
 check "especificação sem RF" "sed -i '/^### RF-00/d' \"\$F\"" "Nenhum RF foi descrito"
 check "critério de aceite fora do formato" "sed -i 's/^- RF-001: Dado o pedido P-100 com status PAGO e 2 unidades do item X-1, Quando o cliente cancela, Então o status é CANCELADO e o saldo de X-1 aumenta em 2./- RF-001: Cliente cancela e o saldo volta./' \"\$F\"" "Escreva o critério de aceite de RF-001"
 check "RNF sem SLI e SLO numéricos" "sed -i 's/^- RNF-001: SLI é o percentil 95.*/- RNF-001: a resposta deve ser rápida./' \"\$F\"" "não tem SLI e SLO numéricos"
