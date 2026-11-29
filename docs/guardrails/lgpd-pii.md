@@ -20,7 +20,7 @@
 6. **Direitos do titular (art. 18):** acesso, correção, anonimização/eliminação, portabilidade, revogação do consentimento — a feature não pode impedir o atendimento (soft delete não é eliminação).
 7. **Compartilhamento/terceiros/IA:** nenhum dado pessoal enviado a terceiro, SaaS, LLM ou analytics sem contrato (operador), base legal e aprovação do DPO. Transferência internacional exige mecanismo do art. 33.
 8. **Ambientes não produtivos:** proibido copiar dados de produção. Use dados sintéticos ou anonimizados por processo aprovado.
-9. **Incidente:** suspeita de vazamento → pare, não apague evidências, acione o canal de segurança/DPO (prazo regulatório de comunicação à ANPD: tratar como urgente).
+9. **Incidente:** suspeita de vazamento → pare, não apague evidências, acione o canal de segurança/DPO e a skill `incident-response` (prazo regulatório de comunicação à ANPD: tratar como urgente; a decisão é do DPO).
 
 ## 3. Dados sintéticos
 - CPF/CNPJ de teste devem ser inválidos **ou** marcados com `harness:allow-synthetic` na mesma linha.

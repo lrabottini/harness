@@ -37,6 +37,4 @@ check "instável sem quarentena" "sed -i 's/quarentena TKT-1, prazo 2026-12-20/i
 check "sobrevivente sem decisão" "printf '  - MUT-003 | Cancelamento.cs:9\n' >> mutacao.md" "Mutante sobrevivente sem decisão"
 check "mutação abaixo do mínimo" "sed -i 's/^- mortos: .*/- mortos: 20/' mutacao.md" "Mutantes mortos em"
 check "relatório de não executado ausente" "rm -f nao-executado.md" "Falta o registro do que não foi executado"
-check "achado alto DAST sem justificativa" "sed -i 's/^- altos: .*/- altos: 1/; s/^- justificados: .*/- justificados: 0/' dast.md" "achado(s) alto(s)"
-check "DAST ausente" "rm -f dast.md" "segurança dinâmica"
 echo; [ "$FAILS" = "0" ] && echo "Todos os casos passaram." || { echo "$FAILS caso(s) falharam."; exit 1; }

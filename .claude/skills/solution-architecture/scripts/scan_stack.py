@@ -6,6 +6,10 @@ observabilidade, testes, migrações e infraestrutura. Lê apenas metadados e pa
 NUNCA imprime linhas de configuração: strings de conexão, senhas e chaves não saem daqui.
 
 Uso: scan_stack.py [PROJETO] [--out docs/specs/<feature>/03-stack-context.md]"""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, os, re, sys
 from collections import defaultdict
 from datetime import date

@@ -66,7 +66,7 @@ Regras com faixa numérica recebem invariante (`propriedade`). Regras de risco 9
 Áreas de risco recebem um charter com missão, área, duração e oráculo (`references/exploratorio.md`). O achado vira CEN automatizado sempre que possível.
 
 ## Portão G3
-`python3 .claude/skills/test-scenarios/scripts/scenarios_check.py docs/specs/<feature>/04-test-scenarios.md --spec docs/specs/<feature>/02-spec.md --arch docs/specs/<feature>/03-architecture.md` deve sair com código 0 antes da aprovação. Use `--all` para a fila completa e `--json` para automação.
+`python .claude/skills/test-scenarios/scripts/scenarios_check.py docs/specs/<feature>/04-test-scenarios.md --spec docs/specs/<feature>/02-spec.md --arch docs/specs/<feature>/03-architecture.md` deve sair com código 0 antes da aprovação. Use `--all` para a fila completa e `--json` para automação.
 
 O checador confere: campos obrigatórios; nível, técnica e categoria válidos; oráculo concreto; origem existente na spec ou na arquitetura; cobertura positiva e negativa de cada RF; erro declarado com cenário; idempotência, limites, duplicidade, falha e ordem onde a spec exige; transições válidas e proibidas; cada papel da autorização; cada campo pessoal ou sensível; SLO e QAS com cenário de carga; proporção da pirâmide; PII nos cenários. Também sugere charter exploratório e propriedade quando cabem.
 
@@ -91,5 +91,15 @@ O checador confere: campos obrigatórios; nível, técnica e categoria válidos;
 ## Não faz
 Escreve código de teste · executa testes ou gates · altera a especificação ou a arquitetura · define o oráculo sem o valor vindo da regra · aprova o próprio conjunto sem o checador.
 
+## Recuperação de falhas
+| Sintoma | Causa provável | Ação |
+|---|---|---|
+| `scenarios_check.py` aponta RF sem cenário positivo e negativo | Cobertura só do caminho feliz | Acrescente os dois cenários, com valor concreto no resultado |
+| Oráculo sem valor esperado | Resultado descrito em prosa | Troque por valor concreto (ex.: saldo de 5 para 7) |
+| Pirâmide com e2e acima de 30% | Regra de negócio testada pela interface | Mova para unitário ou integração; deixe e2e para jornadas críticas |
+| Cenário cita origem inexistente | ID de RF, RN, OP ou MSG errado | Corrija o ID contra a spec aprovada; não crie requisito para encaixar o cenário |
+| Campo pessoal sem cenário de privacidade | Cobertura de LGPD ausente | Acrescente o cenário de categoria `lgpd` (mascaramento ou retenção) |
+
 ## Retroalimentação
 Antes de executar, leia as ações abertas em que esta skill é alvo (`docs/retro/acoes/`, campo `skill_alvo`) e aplique as que se aplicam. Toda falha que esta fase deveria ter pego vira FAL com ACAO nesta skill. Cada ação implementada exige teste de regressão e entrada em `CHANGELOG.md` desta pasta. Ver `docs/guardrails/retroalimentacao.md`.
+Atrito durante o uso (instrução que falha, verificador que erra, referência desatualizada, guard que bloqueia o que não devia) é registrado com a skill `harness-feedback` (`papercut_new.py`), sem esperar virar falha.

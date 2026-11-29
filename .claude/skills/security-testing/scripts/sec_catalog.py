@@ -7,6 +7,10 @@ Saídas (em evidence/seguranca/):
   catalogo.md    o mesmo catálogo em tabela, entregue à test-implementation para automação
 Fontes: matriz de autorização (02 seção 10), operações (02 seção 5), classes de dado (02 seção 6) e
 ameaças (05, linhas AMEA-xxx). Cada caso deve virar teste com o mesmo SEC-xxx no nome ou comentário."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, json, re, sys
 from pathlib import Path
 

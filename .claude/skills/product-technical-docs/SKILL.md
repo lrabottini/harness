@@ -59,8 +59,18 @@ Antes de publicar, uma pessoa de suporte ou de operação lê o resumo e o runbo
 | `examples/incompleto/` | Documentação com lacunas de código, links, segredos e contrato |
 | `examples/test-docs.sh` | Teste reproduzível com 14 casos |
 
+## Recuperação de falhas
+| Sintoma | Causa provável | Ação |
+|---|---|---|
+| `docs_check.py` aponta flag documentada que não existe no código | Nome errado ou flag ainda inexistente | Corrija o nome pela busca no código; se a flag não existe, remova do texto |
+| Variável de ambiente lida e não documentada | README desatualizado | Acrescente nome, propósito, formato e se é segredo |
+| Link local quebrado ou diagrama sem fechamento | Caminho relativo errado ou bloco `mermaid` aberto | Corrija o caminho; feche o bloco do diagrama |
+| Segredo com valor no `.env.example` | Exemplo copiado de ambiente real | Deixe a variável sem valor e rotacione o segredo exposto |
+| Operação da spec sem contrato publicado | Contrato não gerado | Publique em `contracts/` com o OP-xxx no operationId |
+
 ## Retroalimentação
 Antes de executar, leia as ações abertas em que esta skill é alvo (`docs/retro/acoes/`, campo `skill_alvo`) e aplique as que se aplicam. Toda falha que esta fase deveria ter pego vira FAL com ACAO nesta skill. Cada ação implementada exige teste de regressão e entrada em `CHANGELOG.md` desta pasta. Ver `docs/guardrails/retroalimentacao.md`.
+Atrito durante o uso (instrução que falha, verificador que erra, referência desatualizada, guard que bloqueia o que não devia) é registrado com a skill `harness-feedback` (`papercut_new.py`), sem esperar virar falha.
 
 ## Não faz
 Descreve comportamento que não existe no código · inventa flag, variável ou operação · publica segredo ou dado pessoal real em exemplo · escreve release note para o desenvolvedor em vez do usuário · altera contrato para acompanhar a documentação · deixa diagrama sem fechamento ou link quebrado.

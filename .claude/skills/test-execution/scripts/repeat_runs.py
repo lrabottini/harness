@@ -9,6 +9,10 @@ Uso:
   --cmd pode conter {junit} (caminho do XML desta execução) e {seed} (seed registrada).
   A seed é exportada como TEST_SEED e como argumento {seed}, para repetir a mesma ordem.
 Saída: estabilidade.md com a tabela por teste e taxa_verde_primeira (% de execuções completas sem falha)."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, os, subprocess, sys, xml.etree.ElementTree as ET
 from collections import defaultdict
 from datetime import date
@@ -46,7 +50,7 @@ def main():
         junit = a.junit_pattern.replace("{i}", str(i))
         Path(junit).parent.mkdir(parents=True, exist_ok=True)
         cmd = a.cmd.replace("{junit}", junit).replace("{seed}", a.seed)
-        r = subprocess.run(cmd, shell=True, env=env, capture_output=True, text=True)
+        r = subprocess.run(cmd, shell=True, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
         res = read_junit(junit)
         if res is None:
             print(f"Execução {i}: XML não gerado em {junit}. Verifique o comando.", file=sys.stderr)

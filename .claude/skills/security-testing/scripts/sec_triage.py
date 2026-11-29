@@ -13,6 +13,10 @@ Saídas (na raiz do projeto):
   docs/retro/falhas/FAL-NNN.md e docs/retro/acoes/ACAO-NNN.md, para cada escape
 Regras: a severidade sobe pelo contexto (componente sensível); só a triagem humana (triagem.json) rebaixa ou
 marca falso positivo, com prova. Um achado só é 'resolvida' se a ferramenta que o gerou foi executada de novo."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, hashlib, json, re, sys
 from datetime import date, datetime, timedelta
 from pathlib import Path

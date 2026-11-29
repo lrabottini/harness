@@ -1,0 +1,5 @@
+{
+  "default_min_refs": 10,
+  "min_refs": {"harness-feedback": 4},
+  "justificativa": {"harness-feedback": "Fluxo estreito (registrar e triar atrito). Referências adicionais seriam preenchimento; o critério de profundidade se aplica ao conteúdo que o fluxo realmente tem."}
+}

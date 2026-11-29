@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checador de privacidade (lgpd-privacy-review). Confere o 06-lgpd.md, os testes de privacidade, os incidentes e,
+"""Checador de privacidade (lgpd-privacy-review). Confere o 06-lgpd.md, os testes de privacidade e,
 opcionalmente, dado pessoal em logs do diff. Não dá parecer jurídico: transforma a LGPD em controles verificáveis.
 
 Uso:
@@ -7,6 +7,10 @@ Uso:
                    [--today AAAA-MM-DD] [--all] [--json] [--max-blocking 5]
 Código de saída 1 se houver bloqueante. Gatilhos de RIPD, aprovação do DPO e comunicação à ANPD são decisões humanas:
 o checador exige que estejam registradas, não decide por elas."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, json, re, sys, unicodedata
 from collections import Counter, defaultdict
 from datetime import date, datetime
@@ -17,8 +21,6 @@ DEFAULT_SCHEMA = HERE.parent / "schema" / "privacy-rules.json"
 ORDER = {"bloqueante": 0, "importante": 1, "desejável": 2}
 PRV_RX = re.compile(r"\bPRV-[A-Z]{2,4}-\d{2,3}\b")
 LOG_RX = re.compile(r"\b(logger|log|logging|_logger)\.\w+\(|console\.log\(|Console\.Write|System\.out\.print|\bprint\(", re.I)
-FASES = ["requirements-analysis", "spec-writing", "solution-architecture", "test-scenarios", "test-implementation",
-         "feature-development", "test-execution", "security-testing", "lgpd-privacy-review", "code-review", "product-technical-docs", "sdlc-flow"]
 
 def norm(s):
     return "".join(c for c in unicodedata.normalize("NFKD", s or "") if not unicodedata.combining(c)).lower().strip()
@@ -239,24 +241,7 @@ def main():
                         sev = "bloqueante" if cls in ("sensivel", "menor") else "importante"
                         add(sev, D["dev"], f"{cur}", f"{cur} registra ‘{campo}’ ({cls}) em log.", "Log é cópia de dado: retenção e acesso passam a valer para ele.", None, "ID opaco ou máscara")
 
-    # 11. incidentes: comunicação e retroalimentação
-    inc_dir = root / "docs" / "privacidade" / "incidentes"
-    fal_dir = root / "docs" / "retro" / "falhas"
-    if inc_dir.exists():
-        for f in sorted(inc_dir.glob("INC-*.md")):
-            t = kv_text = f.read_text(encoding="utf-8", errors="ignore")
-            iid = f.stem
-            origem = re.search(r"origem:\s*(\S+)", t)
-            detect = re.search(r"detectada:\s*(\S+)", t)
-            status = re.search(r"status:\s*(\S+)", t)
-            anpd = re.search(r"anpd:\s*([^\n]+)", t, re.I)
-            if status and status.group(1).lower() in ("aberto", "aberta"):
-                if not anpd or not anpd.group(1).strip():
-                    add("bloqueante", D["base"], iid, f"{iid} está aberto e sem decisão sobre comunicação à ANPD.", "Decisão de comunicação é do DPO e precisa estar registrada no prazo.", None, "anpd: comunicada em AAAA-MM-DD | não necessária, motivo")
-            if origem and detect and origem.group(1) in FASES and detect.group(1) in FASES and FASES.index(origem.group(1)) < FASES.index(detect.group(1)):
-                fal_ok = fal_dir.exists() and any(iid in x.read_text(encoding="utf-8", errors="ignore") for x in fal_dir.glob("FAL-*.md"))
-                if not fal_ok:
-                    add("bloqueante", D["controle"], iid, f"{iid} escapou de {origem.group(1)} para {detect.group(1)} e não tem falha de retroalimentação.", "Incidente de privacidade que escapou repete-se se a regra da fase não muda.", None, "FAL-NNN e ACAO-NNN citando o incidente")
+    # 11. incidentes: são da skill incident-response (incident_check.py). Aqui só se exige que a seção Incidentes do 06 exista.
 
     gaps.sort(key=lambda g: (ORDER[g["prioridade"]], g["destinatario"], g["item"]))
     for i, g in enumerate(gaps, 1): g["id"] = f"Q-{i:03d}"

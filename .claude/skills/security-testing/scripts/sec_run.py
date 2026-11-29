@@ -9,6 +9,10 @@ Não executa ferramentas: o agente roda cada uma (comandos em references/ferrame
 Formatos aceitos: Semgrep (--json), Gitleaks (--report-format json), relatório de dependências no formato
 {"dependencies": [...]} (pip-audit, dotnet list package --vulnerable convertido, npm audit convertido), OWASP ZAP (JSON),
 JUnit XML com os casos SEC no nome."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, json, re, shutil, sys, xml.etree.ElementTree as ET
 from pathlib import Path
 

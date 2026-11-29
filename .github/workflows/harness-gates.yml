@@ -14,9 +14,9 @@ jobs:
         with: { python-version: "3.12" }
       # TODO(equipe): setup da stack (node/java/dotnet...) aqui
       - name: Gate completo (lint, tipos, build, unit, integration, e2e, SAST, deps, segredos/PII)
-        run: python3 scripts/gate.py --all
+        run: python scripts/gate.py --all
       - name: Rastreabilidade (specs completas para a mudança)
-        run: python3 scripts/check-traceability.py
+        run: python scripts/check-traceability.py
       - name: Harness não foi alterado fora do dono
         run: |
           git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -E '^(\.claude/|CLAUDE\.md|\.github/workflows/)' && \

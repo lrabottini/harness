@@ -8,6 +8,10 @@ Método: para cada modelo f(n), ajusta log(t) = log(c) + log(f(n)) e mede o res�
 menor resíduo (empate prefere a classe menor). Compara o melhor modelo com a declarada.
 Código de saída: 0 consistente; 1 inconsistente (medição cresce mais que o declarado); 2 dados insuficientes
 ou ruidosos (refazer a medição)."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, csv, math, sys
 from pathlib import Path
 

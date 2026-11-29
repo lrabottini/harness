@@ -1,6 +1,8 @@
-# Ajuste os times. Habilite "Require review from Code Owners" na branch protection.
-/.claude/                    @sua-org/harness-owners
-/CLAUDE.md                   @sua-org/harness-owners
-/.github/workflows/          @sua-org/harness-owners
-/docs/guardrails/            @sua-org/harness-owners @sua-org/dpo-privacidade
-/scripts/                    @sua-org/harness-owners
+# Donos do harness. Habilite "Require review from Code Owners" na proteção da branch main.
+# Interino: o dono do repositório. Troque por um time quando existir (docs/decisoes-pendentes.md).
+*                       @lrabottini
+/.claude/               @lrabottini
+/CLAUDE.md               @lrabottini
+/scripts/                @lrabottini
+/.github/                @lrabottini
+/docs/guardrails/        @lrabottini

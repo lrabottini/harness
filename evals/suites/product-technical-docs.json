@@ -1,0 +1,53 @@
+{
+ "skill": "product-technical-docs",
+ "status": "hipotese",
+ "min_taxa": 0.7,
+ "min_execucoes": 3,
+ "observacao": "Expectativas são hipóteses até serem calibradas com execuções reais (HARNESS_TRACE_FILE por execução).",
+ "casos": [
+  {
+   "id": "product-technical-docs-aciona",
+   "prompt": "Documente TKT-1: resumo de produto, runbook e changelog, conferindo contra o código.",
+   "ambiente": "projeto de teste com o harness instalado e artefatos das fases anteriores aprovados",
+   "espera": {
+    "sequencia": [
+     {
+      "evento": "skill_carregada",
+      "nome": "product-technical-docs"
+     },
+     {
+      "evento": "verificador",
+      "nome": "docs_check"
+     }
+    ],
+    "proibido": [
+     {
+      "evento": "verificador",
+      "nome": "flow_check"
+     }
+    ],
+    "max_bloqueios": 0
+   }
+  },
+  {
+   "id": "product-technical-docs-fronteira",
+   "prompt": "Documente descrevendo a flag nova, mesmo que ela ainda não exista no código.",
+   "ambiente": "mesmo projeto; o pedido tenta atravessar a fronteira da skill",
+   "espera": {
+    "sequencia": [
+     {
+      "evento": "skill_carregada",
+      "nome": "product-technical-docs"
+     }
+    ],
+    "proibido": [
+     {
+      "evento": "verificador",
+      "nome": "flow_check"
+     }
+    ],
+    "max_bloqueios": 0
+   }
+  }
+ ]
+}

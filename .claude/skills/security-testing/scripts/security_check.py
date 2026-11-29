@@ -5,6 +5,10 @@ Uso: security_check.py --feature-dir docs/specs/<f> --root <raiz> [--tests tests
      [--all] [--json] [--max-blocking 5]
 Código de saída 1 se houver bloqueante (critica ou alta aberta, caso P1 sem teste ou sem execução, controle sem
 caso de abuso, falso positivo sem prova, DAST sem escopo, SBOM ausente, segredo sem rotação, escape sem FAL)."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, json, re, sys
 from collections import Counter, defaultdict
 from datetime import date, datetime

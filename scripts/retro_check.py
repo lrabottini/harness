@@ -6,17 +6,18 @@ Uso:
 Confere: campos das FAL e ACAO; fases válidas; ação para toda falha; ação implementada com teste de
 regressão e entrada no histórico da skill alvo; falha alta aberta bloqueando a feature; recorrência sem ação.
 Código de saída 1 se houver bloqueante."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, json, re, sys
 from collections import Counter, defaultdict
-
-# Saída em UTF-8 independentemente da codificação do console/pipe (ex.: cp1252 no Windows).
-sys.stdout.reconfigure(encoding="utf-8")
 from datetime import date, datetime
 from pathlib import Path
 
 PHASES = ["requirements-analysis", "spec-writing", "solution-architecture", "test-scenarios",
           "test-implementation", "feature-development", "test-execution", "security-testing",
-          "lgpd-privacy-review", "code-review", "product-technical-docs", "sdlc-flow"]
+          "lgpd-privacy-review", "code-review", "product-technical-docs", "sdlc-flow", "harness-feedback", "incident-response"]
 TIPOS = {"requisito", "especificacao", "arquitetura", "cenario", "teste", "codigo", "execucao", "seguranca", "privacidade", "processo", "ferramenta"}
 MUDANCAS = {"regra", "metodo", "conhecimento", "processo", "template", "ferramenta"}
 ORDER = {"bloqueante": 0, "importante": 1, "desejável": 2}

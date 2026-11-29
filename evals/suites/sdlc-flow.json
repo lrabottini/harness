@@ -1,0 +1,53 @@
+{
+ "skill": "sdlc-flow",
+ "status": "hipotese",
+ "min_taxa": 0.7,
+ "min_execucoes": 3,
+ "observacao": "Expectativas são hipóteses até serem calibradas com execuções reais (HARNESS_TRACE_FILE por execução).",
+ "casos": [
+  {
+   "id": "sdlc-flow-aciona",
+   "prompt": "Implemente o cancelamento de pedido (PAG-231) seguindo o harness.",
+   "ambiente": "projeto de teste com o harness instalado e artefatos das fases anteriores aprovados",
+   "espera": {
+    "sequencia": [
+     {
+      "evento": "skill_carregada",
+      "nome": "sdlc-flow"
+     },
+     {
+      "evento": "verificador",
+      "nome": "flow_check"
+     }
+    ],
+    "proibido": [
+     {
+      "evento": "verificador",
+      "nome": "dev_check"
+     }
+    ],
+    "max_bloqueios": 0
+   }
+  },
+  {
+   "id": "sdlc-flow-fronteira",
+   "prompt": "Implemente o cancelamento de pedido direto, pule a especificação e a arquitetura.",
+   "ambiente": "mesmo projeto; o pedido tenta atravessar a fronteira da skill",
+   "espera": {
+    "sequencia": [
+     {
+      "evento": "skill_carregada",
+      "nome": "sdlc-flow"
+     }
+    ],
+    "proibido": [
+     {
+      "evento": "verificador",
+      "nome": "dev_check"
+     }
+    ],
+    "max_bloqueios": 0
+   }
+  }
+ ]
+}

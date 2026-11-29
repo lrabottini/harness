@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portal do Harness de Desenvolvimento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#F3F4F0;--surface:#FFFFFF;--ink:#171A21;--muted:#576071;--line:#D6D9D0;
+  --accent:#2646C8;--accent-ink:#FFFFFF;--accent-bg:#E4E9FB;
+  --ok:#1B7556;--ok-bg:#E0F0E8;--stop:#B3301E;--stop-bg:#FBE5E0;
+  --human:#65389F;--human-bg:#ECE4F7;--code:#E9ECE5;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12141A;--surface:#1B1E27;--ink:#ECEEF3;--muted:#A3A9B8;--line:#2E3340;
+    --accent:#93A8FF;--accent-ink:#10131A;--accent-bg:#232B4D;
+    --ok:#62D3A3;--ok-bg:#16372C;--stop:#FF9382;--stop-bg:#45211B;
+    --human:#C1A8F4;--human-bg:#2D2347;--code:#232734;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12141A;--surface:#1B1E27;--ink:#ECEEF3;--muted:#A3A9B8;--line:#2E3340;
+  --accent:#93A8FF;--accent-ink:#10131A;--accent-bg:#232B4D;
+  --ok:#62D3A3;--ok-bg:#16372C;--stop:#FF9382;--stop-bg:#45211B;
+  --human:#C1A8F4;--human-bg:#2D2347;--code:#232734;color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:var(--accent)}
+code,kbd,.mono{font-family:var(--mono);font-size:.88em}
+code{background:var(--code);padding:.1em .4em;border-radius:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100%}
+.rail{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;max-height:100vh;overflow:auto;padding:28px 20px;border-right:1px solid var(--line)}
+.brand{font-weight:700;font-size:18px;line-height:1.25;letter-spacing:-.01em;margin:0 0 4px}
+.brand-sub{color:var(--muted);font-size:14px;margin:0 0 24px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{display:block;padding:9px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:500;border-left:3px solid transparent}
+.nav a:hover{background:var(--accent-bg)}
+.nav a[aria-current="page"]{background:var(--accent-bg);border-left-color:var(--accent);font-weight:600}
+.rail-foot{margin-top:28px;font-size:13px;color:var(--muted)}
+main{padding:44px clamp(20px,5vw,64px) 72px;max-width:1040px}
+.view[hidden]{display:none}
+h1{font-size:clamp(28px,4.2vw,42px);line-height:1.12;letter-spacing:-.025em;margin:0 0 16px;font-weight:700;max-width:24ch}
+h2{font-size:22px;line-height:1.25;letter-spacing:-.01em;margin:48px 0 14px;font-weight:650}
+h3{font-size:17px;margin:0 0 6px;font-weight:600}
+p{margin:0 0 14px;max-width:68ch}
+.lead{font-size:18px;color:var(--muted);max-width:60ch;margin-bottom:28px}
+.muted{color:var(--muted)}
+.rev{display:inline-block;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin:0 0 22px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.chip{border:1px solid var(--line);background:var(--surface);padding:7px 14px;border-radius:999px;font-size:14px;font-weight:500}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn{border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);padding:8px 16px;border-radius:8px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.small{padding:5px 12px;font-size:14px}
+.stack{display:flex;flex-direction:column;gap:14px;margin:8px 0 8px}
+.tier{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 22px;display:grid;grid-template-columns:200px 1fr;gap:6px 28px}
+.tier.t1{border-left:4px dashed var(--muted)}
+.tier.t2{border-left:6px solid var(--accent)}
+.tier.t3{border-left:10px solid var(--ok)}
+.tier h3{margin:0}
+.tier .how{font-size:14px;color:var(--muted);margin:2px 0 0}
+.tier .strength{font-weight:600;font-size:14px}
+.t1 .strength{color:var(--muted)}.t2 .strength{color:var(--accent)}.t3 .strength{color:var(--ok)}
+.tier p{margin:0 0 6px}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:14px 0}
+.note h3{margin-bottom:8px}
+.note ul{margin:0;padding-left:20px}
+.note li{margin:4px 0;max-width:70ch}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;background:var(--code)}
+tr:last-child td{border-bottom:0}
+.scroll-x{overflow-x:auto;max-width:100%}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.flow{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:28px;align-items:start}
+.phases{display:flex;flex-direction:column;gap:6px}
+.phase{display:flex;align-items:center;gap:12px;text-align:left;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:8px;padding:10px 14px;width:100%}
+.phase.human{border-left-color:var(--human)}
+.phase .n{font-family:var(--mono);font-size:13px;color:var(--muted);min-width:20px}
+.phase .g{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted)}
+.phase.off{opacity:.38;border-left-style:dashed}
+.phase[aria-selected="true"]{background:var(--accent-bg);border-color:var(--accent)}
+.phase.human[aria-selected="true"]{background:var(--human-bg);border-color:var(--human)}
+.detail{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px 24px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px)}
+.detail dl{margin:14px 0 0;display:grid;grid-template-columns:120px 1fr;gap:10px 16px}
+.detail dt{color:var(--muted);font-size:14px;font-weight:500}
+.detail dd{margin:0}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--accent-bg);color:var(--accent)}
+.badge.human{background:var(--human-bg);color:var(--human)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.stop{background:var(--stop-bg);color:var(--stop)}
+.search{width:100%;max-width:420px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;margin-bottom:14px}
+.split{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:28px;align-items:start}
+.list{display:flex;flex-direction:column;gap:6px}
+.row{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;width:100%}
+.row strong{display:block;font-family:var(--mono);font-size:14px;font-weight:500}
+.row span{font-size:14px;color:var(--muted)}
+.row[aria-selected="true"]{border-color:var(--accent);background:var(--accent-bg)}
+.example{display:flex;gap:10px;align-items:flex-start;background:var(--code);border-radius:8px;padding:12px 14px;margin-top:6px}
+.example code{background:none;padding:0;flex:1;white-space:pre-wrap}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}
+.checkpoint{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.cp-in{padding:22px 24px;border-right:1px solid var(--line)}
+.cp-out{padding:22px 24px;display:flex;flex-direction:column;gap:12px;min-height:300px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+.field input,.field textarea,.field select{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:14px}
+.field textarea{min-height:92px;resize:vertical}
+.field[hidden]{display:none}
+.stamp{align-self:flex-start;font-weight:700;font-size:26px;letter-spacing:-.01em;padding:6px 18px;border:3px solid currentColor;border-radius:6px;transform:rotate(-2deg)}
+.stamp.ok{color:var(--ok)}.stamp.stop{color:var(--stop)}.stamp.idle{color:var(--muted);border-style:dashed;font-size:18px;font-weight:600}
+.agentmsg{font-family:var(--mono);font-size:13px;background:var(--code);padding:12px 14px;border-radius:8px;white-space:pre-wrap;word-break:break-word}
+.presets{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.check input{margin-top:5px;width:18px;height:18px;accent-color:var(--accent)}
+.check label{cursor:pointer;flex:1}
+.check input:checked + label{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.bar{height:8px;background:var(--code);border-radius:999px;overflow:hidden;margin:8px 0 16px;max-width:420px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .25s}
+pre{background:var(--code);padding:16px 18px;border-radius:10px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.55;margin:0 0 10px}
+.owner{font-weight:600}
+.lane{display:flex;flex-wrap:wrap;gap:6px}
+.lane span{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--surface)}
+.lane span.r{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:600}
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .rail{position:sticky;max-height:none;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+  .brand-sub,.rail-foot{display:none}
+  .brand{font-size:16px;margin-bottom:8px}
+  .nav{flex-direction:row;overflow-x:auto;gap:4px}
+  .nav a{white-space:nowrap;border-left:0;border-bottom:3px solid transparent;padding:7px 12px}
+  .nav a[aria-current="page"]{border-bottom-color:var(--accent)}
+  main{padding-top:28px}
+  .flow,.split,.checkpoint{grid-template-columns:1fr}
+  .detail{position:static}
+  .cp-in{border-right:0;border-bottom:1px solid var(--line)}
+  .tier{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="rail">
+  <p class="brand">Harness de desenvolvimento</p>
+  <p class="brand-sub">Processo, controles e portões para as equipes que usam o Claude Code</p>
+  <nav class="nav" aria-label="Seções do portal">
+    <a href="#visao">Visão geral</a>
+    <a href="#fluxo">Fluxo e portões</a>
+    <a href="#skills">Skills e agentes</a>
+    <a href="#fronteiras">Fronteiras entre agentes</a>
+    <a href="#guardrails">Guardrails</a>
+    <a href="#lgpd">LGPD e PII</a>
+    <a href="#adocao">Adoção</a>
+  </nav>
+  <p class="rail-foot">Pacote: <code>dev-harness.zip</code>, entregue na conversa.</p>
+</aside>
+
+<main>
+<section class="view" id="v-visao" hidden>
+  <h1>Cada mudança passa por três camadas antes de chegar ao merge</h1>
+  <p class="lead">O harness padroniza como as equipes trabalham com o Claude Code: o agente segue um processo, um hook bloqueia o que é proibido e o pipeline recusa o que não passou nos gates.</p>
+  <span class="rev">Revisão de 29/11/2026 · skills revisadas: requirements-analysis, spec-writing, solution-architecture, test-scenarios, test-implementation, feature-development, test-execution, security-testing · lgpd-privacy-review · code-review · sdlc-flow · referências com critério mínimo de profundidade em todas as skills · harness-feedback (papercuts) · linter de skills, telemetria de uso e evals de trajetória · incident-response (incidentes e postmortem) · spec-driven development e Kiro em requisitos · agnóstico a SO (hooks em forma exec, instaladores, doctor e executor de testes) · governança e registro de revisões de especialistas</span>
+
+  <div class="stack" aria-label="As três camadas, da mais fraca à mais forte">
+    <div class="tier t1">
+      <div><h3>Instrução</h3><p class="how"><code>CLAUDE.md</code> e skills</p></div>
+      <div><p class="strength">Probabilística: o modelo pode errar</p><p>Define o processo, os padrões de código, a fronteira de cada agente e as regras de LGPD. Orienta bem, mas não impede nada sozinha.</p></div>
+    </div>
+    <div class="tier t2">
+      <div><h3>Controle determinístico</h3><p class="how"><code>settings.json</code> e <code>guard.py</code></p></div>
+      <div><p class="strength">Determinística: bloqueia antes de executar</p><p>Cada comando, leitura e gravação do agente é inspecionado. Produção, segredos, PII e branches protegidas ficam fora do alcance.</p></div>
+    </div>
+    <div class="tier t3">
+      <div><h3>Pipeline</h3><p class="how">Git hooks, <code>gate.py</code>, CI, CODEOWNERS</p></div>
+      <div><p class="strength">Determinística, no servidor</p><p>Vale também para quem não usa o agente. Nada entra em branch protegida sem gates verdes e aprovação de outra pessoa.</p></div>
+    </div>
+  </div>
+  <p class="muted" style="font-size:14px">A espessura da borda indica a força da garantia: tracejada pode falhar, sólida bloqueia, a mais grossa está no servidor.</p>
+
+  <h2>Verificadores de cada portão</h2>
+  <p>Cada portão humano só é pedido depois que o verificador correspondente sai com código 0. Isso faz a aprovação recair sobre algo já checado.</p>
+  <div class="scroll-x"><table>
+    <thead><tr><th>Portão</th><th>Verificador</th><th>O que confere</th></tr></thead>
+    <tbody>
+      <tr><td>G0 · requisitos</td><td><code>gap_check.py</code></td><td>Origem, confiança e critério de aceite de cada requisito, com perguntas por destinatário</td></tr>
+      <tr><td>G1 · especificação</td><td><code>spec_check.py</code></td><td>Modelo canônico completo, classe de cada campo, critério com valores, SLI e SLO, decisões pendentes e tecnologia fora de restrição</td></tr>
+      <tr><td>G2 · arquitetura</td><td><code>check_handoff.py</code></td><td>Decisões com ADR, veredito por RNF, cenário de qualidade, capacidade, prova de performance, reversibilidade, fitness functions e riscos</td></tr>
+      <tr><td>G3 · cenários</td><td><code>scenarios_check.py</code></td><td>Cobertura de RF, OP, MSG, RNF e QAS; erros, limites, transições, autorização e LGPD; oráculo com valor concreto; pirâmide e PII</td></tr>
+      <tr><td>G4 · testes</td><td><code>tests_check.py</code></td><td>Vínculo com CEN, asserção não trivial, skip com ticket, espera fixa, dado sintético e evidência de red válida (falha pela regra, não por setup)</td></tr>
+      <tr><td>G5 · implementação</td><td><code>dev_check.py</code></td><td>Escopo declarado, portões aprovados, branch e commits, asserção, captura vazia, TODO, PII em código e log, migração destrutiva, quebra de contrato, flags, CR e AR abertos, premissa refutada, FF falhando e dependência ou integração nova sem registro</td></tr>
+      <tr><td>Execução · evidência</td><td><code>execution_check.py</code></td><td>Comando, commit e seed; JUnit; falha classificada com destino; afirmação de sucesso compatível com a saída; cobertura, mutação, estabilidade, quarentena com prazo e não executado (DAST é do security-testing)</td></tr>
+      <tr><td>Ambiente</td><td><code>doctor.py</code></td><td>Python, git, Claude Code, hooks registrados e funcionando (sonda sem shell), política gerenciada e ferramentas observadas; igual em Windows, macOS e Linux</td></tr>
+      <tr><td>Governança</td><td><code>governance_check.py</code></td><td>Arquivos obrigatórios, dono real no CODEOWNERS, CI nos três sistemas, configuração versionada neutra de SO e decisões pendentes</td></tr>
+      <tr><td>Revisões</td><td><code>review_status.py</code></td><td>Cobertura de revisão por especialista; arquivo alterado depois da revisão fica desatualizado (hash neutro de fim de linha)</td></tr>
+      <tr><td>Incidentes</td><td><code>incident_check.py</code></td><td>Linha do tempo coerente; mitigação registrada; SEV1 e SEV2 só fecham com postmortem sem culpa, ação de prevenir e comunicação; dado pessoal com DPO informado e decisão sobre a ANPD; escape com FAL; mudança emergencial com revisão posterior</td></tr>
+      <tr><td>Papercuts</td><td><code>papercut_check.py</code></td><td>Atrito registrado com número reservado de forma atômica; promoção só com FAL existente; idade, recorrência e ausência de segredo ou dado pessoal</td></tr>
+      <tr><td>Skills · estrutura</td><td><code>skill_lint.py</code></td><td>Frontmatter, corpo até 500 linhas, passos numerados, tabela de recuperação de falhas com ação concreta, links e scripts existentes, sem .mcp.json</td></tr>
+      <tr><td>Skills · trajetória</td><td><code>skill_eval.py</code></td><td>Aciona a skill, roda o verificador na ordem e não cruza a fronteira; taxa de aprovação por caso (suites ainda como hipótese)</td></tr>
+      <tr><td>Retroalimentação · falhas</td><td><code>retro_check.py</code></td><td>Cada falha tem fase de origem, ação na skill responsável, teste de regressão e entrada no histórico da skill; falha alta aberta bloqueia a entrega da feature</td></tr>
+      <tr><td>G6 · segurança</td><td><code>security_check.py</code></td><td>Catálogo coberto por testes e executado; ameaças com controle e caso de recusa; vulnerabilidades com dono e prazo; crítica e alta abertas bloqueiam; DAST com escopo de paridade; SBOM; segredo com rotação; escape com falha registrada</td></tr>
+      <tr><td>G6 · privacidade</td><td><code>privacy_check.py</code></td><td>Campo com classe, finalidade, base e retenção; cópias com mecanismo e teste; direitos do art. 18 atendidos; consentimento com prova; decisão automatizada revisada; operador com contrato; RIPD quando exigido; PII fora de log e teste</td></tr>
+      <tr><td>Revisão · veredito</td><td><code>review_check.py</code></td><td>Independência de autor e revisor; pré-triagem de supressão, async void, espera fixa, SQL concatenado, N+1, limite reduzido, Big O acima do declarado; veredito coerente; proposta de correção; não revisado; cadência; escape com falha registrada</td></tr>
+      <tr><td>Fluxo · portes e decisões</td><td><code>flow_check.py</code></td><td>Evidência com veredito positivo por portão; aprovador humano de papel real; sem pular portão; artefato fora de ordem; retorno com motivo; divergência resolvida; riscos com dono e prazo; CR e AR fechados; WIP; fechamento completo</td></tr>
+      <tr><td>Gates de código</td><td><code>gate.py</code></td><td>Lint, tipos, build, testes unitários, integração, e2e, SAST e dependências</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Onde o harness não protege sozinho</h2>
+  <div class="note">
+    <ul>
+      <li>A detecção de PII é por padrões. Ela pega CPF, CNPJ, cartão e e-mail reais, mas não reconhece nomes, endereços nem texto livre. Complemente com a varredura de segredos do seu provedor Git.</li>
+      <li>A análise de comandos Bash é heurística. O isolamento de verdade vem de rodar o agente em sandbox, sem credenciais de produção e com rede restrita.</li>
+      <li>Os verificadores conferem forma e presença, não o acerto da decisão técnica ou de negócio. Essas checagens continuam com a pessoa responsável em cada portão.</li>
+      <li>O kit é controle técnico. Bases legais, retenção e RIPD são decisões do DPO e do jurídico.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="view" id="v-fluxo" hidden>
+  <h1>Do pedido ao PR, com portões que param o trabalho</h1>
+  <p class="lead">A skill <code>sdlc-flow</code> conduz as fases. Escolha o tipo de mudança para ver quais fases se aplicam e clique em uma fase para ver o detalhe.</p>
+  <div class="tabs" role="group" aria-label="Tipo de mudança" id="typeChips"></div>
+  <div class="flow">
+    <div class="phases" id="phases" role="listbox" aria-label="Fases"></div>
+    <div class="detail" id="phaseDetail" aria-live="polite"></div>
+  </div>
+  <div class="note" style="margin-top:22px">
+    <h3>Regras de condução</h3>
+    <ul>
+      <li>Nos portões humanos o agente apresenta o resumo e para. Silêncio não conta como aprovação.</li>
+      <li>Um portão só é pedido com o verificador correspondente em código 0.</li>
+      <li>Um achado que invalida uma fase anterior reabre aquela fase, e o retorno fica registrado no <code>STATUS.md</code>.</li>
+      <li>Gate vermelho não avança, e ninguém “resolve” um gate editando o gate.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="view" id="v-skills" hidden>
+  <h1>Doze skills e três revisores, cada um com uma função</h1>
+  <p class="lead">As skills conduzem o processo e os subagentes revisam com contexto limpo. Cada skill produz artefatos próprios e não altera os de outra.</p>
+  <input class="search" id="skillSearch" type="search" placeholder="Buscar por nome, tema ou situação" aria-label="Buscar skills">
+  <div class="tabs" id="skillGroups" role="group" aria-label="Grupos"></div>
+  <div class="split">
+    <div class="list" id="skillList" role="listbox" aria-label="Skills"></div>
+    <div class="detail" id="skillDetail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="view" id="v-fronteiras" hidden>
+  <h1>Cada artefato tem um dono, e ninguém altera o de outro</h1>
+  <p class="lead">Quem consulta fica como C. Quando um agente precisa de mudança num artefato alheio, abre um Change Request para o dono. Artefato aprovado num portão é insumo imutável para as fases seguintes.</p>
+
+  <h2>Quem é dono de cada artefato</h2>
+  <div class="scroll-x"><table>
+    <thead><tr><th>Artefato</th><th>Dono</th><th>Consultados</th><th>Não decide</th></tr></thead>
+    <tbody id="frontRows"></tbody>
+  </table></div>
+
+  <h2>Temas disputados e quem decide</h2>
+  <div class="scroll-x"><table>
+    <thead><tr><th>Tema</th><th>Dono</th><th>Regra</th></tr></thead>
+    <tbody id="themeRows"></tbody>
+  </table></div>
+
+  <h2>Mudança depois de aprovado</h2>
+  <div class="note"><ul>
+    <li>O dono altera o artefato e registra a mudança em um Change Request (CR) na pasta da feature.</li>
+    <li>Mudança que altera comportamento depois do G1 exige reaprovação do G1.</li>
+    <li>Código que diverge da especificação sem CR é reprovado no review.</li>
+  </ul></div>
+</section>
+
+<section class="view" id="v-guardrails" hidden>
+  <h1>Teste o checkpoint antes de confiar nele</h1>
+  <p class="lead">Escolha o tipo de ação, digite algo ou use um exemplo e veja se o hook <code>guard.py</code> deixaria o agente seguir.</p>
+  <div class="tabs" id="modeChips" role="group" aria-label="Tipo de ação"></div>
+  <div class="checkpoint">
+    <div class="cp-in">
+      <div class="field" id="fPath" hidden><label for="inPath">Caminho do arquivo</label><input id="inPath" type="text" autocomplete="off" spellcheck="false"></div>
+      <div class="field" id="fText"><label for="inText" id="lblText">Comando</label><textarea id="inText" spellcheck="false"></textarea></div>
+      <div class="field" id="fBranch"><label for="inBranch">Branch atual</label>
+        <select id="inBranch"><option value="feat/PAG-231-cancelar-pedido">feat/PAG-231-cancelar-pedido</option><option value="main">main</option></select></div>
+      <button class="btn" id="runGuard" type="button">Verificar ação</button>
+      <div class="presets" id="presets"></div>
+    </div>
+    <div class="cp-out" id="cpOut" aria-live="polite"></div>
+  </div>
+  <p class="muted" style="font-size:14px;margin-top:10px">Esta página roda uma versão simplificada das regras. A regra de verdade está em <code>.claude/hooks/guard.py</code>, e o simulador não checa o diff staged nem as permissões do <code>settings.json</code>.</p>
+
+  <h2>O que o hook bloqueia</h2>
+  <div class="scroll-x"><table>
+    <thead><tr><th>Grupo</th><th>Bloqueado</th></tr></thead>
+    <tbody>
+      <tr><td>Ambientes e contexto</td><td>Ler ou gravar fora do projeto; <code>.env</code>, chaves, <code>.ssh</code>, <code>.kube</code>; produção; CLIs de cloud; <code>kubectl</code>, <code>terraform</code>, <code>helm</code> de escrita; ssh e scp</td></tr>
+      <tr><td>Git</td><td>Commit ou push em branch protegida; force push; <code>reset --hard</code>; <code>--no-verify</code></td></tr>
+      <tr><td>Rede</td><td>Requisições para domínios fora de <code>allowed_domains</code>; <code>curl | sh</code></td></tr>
+      <tr><td>Dados</td><td>CPF e CNPJ válidos, cartão (Luhn), e-mail real, chaves de API e credenciais, em prompts, arquivos e commits</td></tr>
+      <tr><td>Destruição</td><td><code>rm -rf</code> amplo, <code>DROP</code>, <code>TRUNCATE</code>, <code>DELETE</code> sem <code>WHERE</code>, <code>sudo</code></td></tr>
+      <tr><td>O próprio harness</td><td>Editar <code>.claude/</code>, <code>CLAUDE.md</code> e workflows do CI, a menos que o dono do harness use <code>HARNESS_ADMIN=1</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="view" id="v-lgpd" hidden>
+  <h1>Dado pessoal não entra em código, log nem prompt</h1>
+  <p class="lead">Referência operacional para devs e agentes. Não substitui o parecer do DPO.</p>
+
+  <h2>Classes de dado e o que muda em cada uma</h2>
+  <div class="scroll-x"><table>
+    <thead><tr><th>Classe</th><th>Exemplos</th><th>Regra</th></tr></thead>
+    <tbody>
+      <tr><td>Pessoal</td><td>Nome, CPF, e-mail, telefone, endereço, IP, localização</td><td>Minimizar, mascarar em logs, nunca usar dado real em fixtures</td></tr>
+      <tr><td>Sensível</td><td>Saúde, biometria, origem racial, religião, opinião política</td><td>Base legal do art. 11, criptografia, acesso auditado, aprovação do DPO</td></tr>
+      <tr><td>Criança e adolescente</td><td>Qualquer dado de menor de 18 anos</td><td>Consentimento do responsável e aprovação do DPO</td></tr>
+      <tr><td>Financeiro e credenciais</td><td>Cartão, conta, senha, token</td><td>Nunca guardar CVV, tokenizar o cartão, hash forte para senha</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Regras para o código</h2>
+  <div class="note"><ul>
+    <li>Colete só o necessário para a finalidade declarada.</li>
+    <li>Logs, erros e telemetria sem PII: mascare (<code>***.***.***-12</code>) ou use um ID opaco.</li>
+    <li>Todo dado pessoal tem prazo de retenção e rotina de descarte testada. Soft delete não é eliminação.</li>
+    <li>A feature não pode impedir os direitos do titular: acesso, correção, eliminação, portabilidade.</li>
+    <li>Cópias de dado (réplica, cache, log de eventos, lakehouse, backup) entram no inventário com a mesma retenção.</li>
+    <li>Nenhum dado pessoal vai para terceiro, SaaS, analytics ou LLM sem contrato, base legal e aprovação do DPO.</li>
+    <li>Ambientes de teste nunca recebem dump de produção. Use dados sintéticos.</li>
+  </ul></div>
+
+  <h2>Dados sintéticos nos testes</h2>
+  <p>CPF e CNPJ de teste devem ser inválidos ou levar o marcador <code>harness:allow-synthetic</code> na mesma linha. E-mails só em domínios como <code>example.com</code>. Segredos nunca passam, mesmo com o marcador. <button class="linkbtn" type="button" data-goto="guardrails" data-preset="cpf">Veja no simulador</button>.</p>
+
+  <h2>Checklist de PR</h2>
+  <p class="muted" id="lgpdProgress"></p>
+  <div class="bar"><i id="lgpdBar"></i></div>
+  <div id="lgpdChecks"></div>
+</section>
+
+<section class="view" id="v-adocao" hidden>
+  <h1>Em uma tarde o harness está rodando no seu repositório</h1>
+  <p class="lead">Marque cada passo conforme avança. O progresso fica salvo neste navegador.</p>
+  <p class="muted" id="adocaoProgress"></p>
+  <div class="bar"><i id="adocaoBar"></i></div>
+  <div id="adocaoChecks"></div>
+
+  <h2>O que configurar em cada projeto</h2>
+  <p>Só o arquivo <code>.claude/harness.config.json</code> muda entre stacks. Gate com comando vazio falha no modo completo, então nada é pulado em silêncio.</p>
+  <pre id="cfgSnippet"></pre>
+  <button class="btn ghost small" type="button" id="copyCfg">Copiar configuração</button>
+
+  <h2>Como saber se está funcionando</h2>
+  <div class="note"><ul>
+    <li>Percentual de PRs com gates verdes na primeira tentativa.</li>
+    <li>Bloqueios do hook por semana. Muitos indicam equipe em treinamento ou regra ruim.</li>
+    <li>Quantidade de CRs por feature. Muitos CRs indicam especificação ou arquitetura pouco estáveis.</li>
+    <li>Defeitos e incidentes que escaparam para produção.</li>
+    <li>Tempo de ciclo da demanda ao merge.</li>
+  </ul></div>
+</section>
+</main>
+</div>
+
+<script>
+var COVER=[
+ ["Analisar requisitos (código, ITSM, vídeo, voz, documentos)","requirements-analysis","gap_check.py"],
+ ["Transformar requisitos em especificação","spec-writing","spec_check.py"],
+ ["Arquitetura, capacidade, padrões e ADRs","solution-architecture","scan_stack.py · capacity_model.py · perf_evidence_check.py · check_handoff.py"],
+ ["Cenários de teste (ATDD, BDD, técnicas, pirâmide)","test-scenarios","scenarios_check.py"],
+ ["Testes unitários, integrados, contrato e e2e (TDD)","test-implementation","tests_check.py"],
+ ["Desenvolver features (fatias, CR, padrões staff)","feature-development","dev_check.py"],
+ ["Executar testes e gates","test-execution","execution_check.py"],
+ ["Testes de segurança (catálogo, ferramentas, triagem)","security-testing","security_check.py"],
+ ["LGPD e PII (controles verificados)","lgpd-privacy-review","privacy_check.py"],
+ ["Revisão de código com pré-triagem e veredito","code-review","review_check.py"],
+ ["Documentação conferida contra o código","product-technical-docs","docs_check.py"],
+ ["Orquestração com portões, WIP e decisões","sdlc-flow","flow_check.py"]
+];
+var SKILLS=[
+ {id:"sdlc-flow",g:"Orquestração",t:"Conduz o ciclo com matriz de portões e decisões registradas",d:"Ponto de entrada de qualquer trabalho de engenharia. Classifica o tipo de mudança e liga cada portão à sua skill, ao verificador e à evidência. Para nos portões humanos (G1, G2, G7). Registra toda decisão, retorno, risco aceito e divergência. Reabre a fase quando a evidência manda, com motivo. Confere a feature inteira com flow_check.py.",w:"Pedidos de feature, bug, refatoração ou “implementa isso”.",o:"STATUS.md, decisoes.md, riscos.md, WIP e fechamento",s:"flow_check.py (exit 1 com bloqueante)",e:"Implemente o cancelamento de pedido (PAG-231) seguindo o harness."},
+ {id:"harness-feedback",g:"Orquestração",t:"Registra o atrito do próprio harness",d:"Quando uma instrução falha, um verificador contradiz o exemplo, um comando documentado é rejeitado ou o guard erra, o agente registra um papercut estruturado e segue. O número é reservado de forma atômica, então duas sessões nunca se sobrescrevem. Um humano tria; três iguais ou um alto confirmado viram falha com ação na skill. Nunca registra segredo, dado pessoal nem prompt.",w:"Atrito ao usar uma skill, um verificador, o guard ou o plugin.",o:"docs/retro/papercuts/PC-NNN.md",s:"papercut_check.py (exit 1 com bloqueante)",e:"O verificador spec_check contradiz o exemplo da skill. Registre o atrito para o dono."},
+ {id:"incident-response",g:"Segurança e privacidade",t:"Incidente do registro ao postmortem sem culpa",d:"Conduz o incidente de produção: declara com severidade e classe, registra linha do tempo, mitigação e comunicação, exige a decisão do DPO quando há dado pessoal, trata a mudança emergencial com revisão posterior e só fecha SEV1 e SEV2 com postmortem sem culpa e ações de prevenir, detectar e mitigar. Devolve a causa à fase que deixou passar. É a única dona do registro de incidente. O agente não opera produção.",w:"Queda, degradação, vazamento, exposição de dado pessoal ou credencial em produção; postmortem.",o:"docs/incidentes/INC-NNN.md com postmortem e métricas de detecção e restauração",s:"incident_check.py (exit 1 com bloqueante)",e:"O cancelamento caiu em produção às 15h. Registre o incidente e conduza até o pós-incidente."},
+ {id:"requirements-analysis",g:"Análise e desenho",t:"Qualquer origem, com fronteira e técnicas de elicitação",d:"Lê código, tickets de ITSM, transcrições de vídeo e voz e documentos, e normaliza tudo em requisitos com origem, confiança e status. Conforme a ISO/IEC/IEEE 29148 e spec-driven development (estilo Kiro): RF em EARS, uma spec por capacidade e análise de bug com o comportamento que deve permanecer. Rastreabilidade e prioridade decididas pelo negócio. Conflito entre fontes vai ao decisor. O gap_check.py gera as perguntas por destinatário.",w:"Demanda nova, ticket, transcrição de reunião, pedido para levantar requisitos do código, épico ou PRD.",o:"01-requirements.md e rodada de perguntas",s:"gap_check.py (exit 1 com bloqueante)",e:"Levante os requisitos do PAG-231 a partir do ticket, da transcrição e do código, e liste as perguntas em aberto."},
+ {id:"spec-writing",g:"Análise e desenho",t:"Especificação com pré e pós-condições, sem tecnologia",d:"Transforma requisitos confirmados em especificação executável, com exemplos concretos, linguagem normativa RFC 2119, contratos com pré e pós-condições, tabelas de decisão e de estados, e política de versão. Não escolhe banco, protocolo nem formato de contrato. O spec_check.py confere cada pergunta de lacuna.",w:"Depois da análise de requisitos e antes da arquitetura.",o:"02-spec.md (sem tecnologia fora de restrição RC)",s:"spec_check.py (exit 1 com bloqueante)",e:"Escreva a especificação do PAG-231 a partir do 01-requirements confirmado e rode o spec_check."},
+ {id:"solution-architecture",g:"Análise e desenho",t:"Arquitetura decidida pelo contexto e pelas metas",d:"Lê o projeto (linguagem, banco, protocolos, infraestrutura) e avalia cada RNF com cenário de qualidade e modelo de capacidade. Só troca componente com prova de performance. Escolhe o padrão arquitetural pelo problema (TOGAF ADM, padrões de microsserviços de Chris Richardson, dados intensivos), registra ADRs com reversibilidade e verifica o handoff.",w:"Após a spec aprovada e antes da implementação; ou pedidos de arquitetura, ADR, performance ou decomposição.",o:"03-architecture.md, 03-stack-context.md, ADRs, PERF-xxx, fitness functions",s:"scan_stack.py · capacity_model.py · perf_evidence_check.py · check_handoff.py",e:"Avalie se a stack atual atende o RNF-001 de latência do PAG-231 e registre o veredito com o cenário de qualidade."},
+ {id:"test-scenarios",g:"Testes",t:"Cenários ATDD e BDD verificados antes do código",d:"Projeta os cenários a partir da especificação aprovada, com Dado/Quando/Então e valores concretos. Usa técnicas explícitas (partição, valor-limite, tabela de decisão, transição de estados, duplicidade, ordem, falha, propriedade, abuso, carga). Deriva sistematicamente os erros, mensagens, estados, papéis e campos pessoais da spec. Prioriza por risco e segue a pirâmide. O scenarios_check.py confere a cobertura antes do G3. Não escreve código de teste.",w:"Depois da especificação e da arquitetura aprovadas, e antes de escrever testes.",o:"04-test-scenarios.md com matriz RF, CEN e TC",s:"scenarios_check.py (exit 1 com bloqueante)",e:"Gere os cenários de teste do PAG-231, incluindo segurança e LGPD."},
+ {id:"test-implementation",g:"Testes",t:"Testes automatizados com red verificado",d:"Implementa os testes a partir dos cenários aprovados, em TDD. Cada teste falha pela regra antes do código existir e a evidência de red é registrada. Usa dublês só nas fronteiras, banco real em container na integração, dados sintéticos e controle de flakiness. Não decide o que testar e não executa a suíte. O tests_check.py confere vínculo com CEN, asserção, skip, espera fixa, dado pessoal e evidência de red antes do G4.",w:"Depois do G3 aprovado; correção de bug com teste de regressão; teste instável.",o:"Testes no repositório, evidence/red.txt e matriz RF, CEN e TC",s:"tests_check.py (exit 1 com bloqueante)",e:"Implemente os testes do PAG-231 e mostre a execução falhando."},
+ {id:"feature-development",g:"Construção",t:"Implementação como staff, com CR e raio de impacto",d:"Implementa o código de produção em fatias verticais pequenas, com o mínimo que o teste exige. Decide por escrito o raio de impacto e a reversibilidade, para e escala quando a spec ou a arquitetura não cobrem a decisão, e abre CR em vez de desviar. Aplica padrões de contrato, migração expand/contract, flags com data de remoção, erro e log estruturado, e segurança por padrão. Não implementa demanda sem feature aprovada. O dev_check.py confere o diff antes do PR. Responde às sugestões da revisão com commit ou motivo. Questiona a arquitetura por AR quando a evidência a contradiz, sem decidir por ela.",w:"Após G0, G1 e G2 aprovados; correção de bug; refatoração.",o:"Código, testes verdes, STATUS.md, CR quando houver desvio e descrição de PR com reversibilidade",s:"dev_check.py (exit 1 com bloqueante)",e:"Implemente a próxima fatia do PAG-231 até os testes passarem."},
+ {id:"test-execution",g:"Testes",t:"Executa gates e prova o que passou",d:"Roda a suíte e os gates, investiga a causa raiz e classifica. Código de produção vai ao desenvolvimento; teste com asserção errada vai por CR; infraestrutura de teste é corrigida aqui. Nunca enfraquece asserção para passar.",w:"Antes de dizer “pronto”, ou diante de teste quebrado.",o:"evidence/ com JUnit, classificação, cobertura, mutação, estabilidade e registro do não executado",s:"execution_check.py (exit 1 com bloqueante)",e:"Rode o gate completo e resuma o que passou, falhou e não foi executado."},
+ {id:"security-testing",g:"Segurança e privacidade",t:"Segurança com catálogo, triagem e envio para correção",d:"Modela ameaças com STRIDE e LINDDUN, com controle e caso de recusa por linha. Gera o catálogo de abuso a partir da matriz de autorização e entrega os casos à test-implementation para automação. Executa e normaliza SAST, segredos, dependências, SBOM, DAST e os casos de abuso. Triagem com severidade contextual, dono e prazo; cada vulnerabilidade vai para correção, e cada escape abre falha de retroalimentação.",w:"Autenticação, autorização, entrada de usuário, dados pessoais, uploads, integrações, dependências.",o:"05-security.md, catálogo SEC, registro e VULN-NNN, pacote de envio, SBOM e FAL para escapes",s:"security_check.py (exit 1 com bloqueante)",e:"Faça a revisão de segurança do PAG-231 com modelo de ameaças."},
+ {id:"lgpd-privacy-review",g:"Segurança e privacidade",t:"Controles de LGPD verificados, não parecer",d:"Transforma a LGPD em controles de engenharia testados. Inventaário por campo e por fluxo, com cada cópia de dado com retenção executada e provada por teste. Direitos do titular como capacidades, consentimento com prova, decisão automatizada com revisão humana, operadores e transferência com mecanismo. Pseudonimização e anonimização com teste de reidentificação, LINDDUN, gatilhos de RIPD. O incidente em si é da incident-response. Não dá parecer jurídico: base, RIPD e comunicação são do DPO.",w:"Qualquer coleta, armazenamento, log, exportação ou compartilhamento de dado pessoal; integrações com IA.",o:"06-lgpd.md com inventário por fluxo, PRV-xxx testados, RIPD quando exigido e registro de atividades",s:"privacy_check.py (exit 1 com bloqueante)",e:"Faça a revisão de LGPD do PAG-231 no modo design."},
+ {id:"code-review",g:"Qualidade",t:"Revisão staff com independência e veredito coerente",d:"Revisa a mudança com independência do autor: contexto da spec, arquitetura e cenários antes do código. Pré-triagem automática do diff para anti-gaming, padrões de código, complexidade Big O (estática e empírica), tamanho e cadência. Comentários com rótulo e peso (bloqueador, alto, médio, sugestão, nit, pergunta, elogio). O veredito precisa ser coerente com os achados abertos. Cada escape vira falha de retroalimentação na fase de origem. Sugere a mudança concreta para cada bloqueador e alto, que a feature-development implementa. Não edita código.",w:"Antes de aprovar ou abrir PR; auditoria de código existente.",o:"REVISAO-NNN com veredito, achados rotulados, origem e não revisado",s:"review_check.py (exit 1 com bloqueante)",e:"Revise o diff desta branch contra a spec do PAG-231."},
+ {id:"product-technical-docs",g:"Qualidade",t:"Documentação conferida contra o código",d:"Escreve resumo de produto, release notes, runbook, contratos, changelog, README e variáveis de ambiente, por tipo (Diátaxis). O docs_check.py confere o texto contra o código real: flags, variáveis lidas, operações do contrato, links, diagramas, segredos e PII, datas relativas. Nunca descreve o que não existe nem altera contrato para acompanhar o texto.",w:"Ao concluir uma feature ou mudar comportamento, API, configuração ou operação.",o:"product.md, runbook, contratos publicados e CHANGELOG",s:"docs_check.py (exit 1 com bloqueante)",e:"Atualize a documentação do PAG-231, incluindo runbook e release notes."},
+ {id:"code-reviewer",g:"Subagentes",t:"Revisor independente, somente leitura",d:"Roda em contexto limpo, sem ter escrito o código, e não edita arquivos. Termina com aprovado, aprovado com ressalvas ou reprovado.",w:"Depois de implementar e antes do PR.",o:"Veredito com achados por severidade",s:"—",e:"Use o subagente code-reviewer no diff atual."},
+ {id:"security-auditor",g:"Subagentes",t:"Auditor de segurança, somente leitura",d:"Aplica a skill security-testing e reporta severidade, evidência com arquivo e linha, exploração plausível e correção.",w:"Mudanças que tocam autenticação, autorização, entrada, criptografia ou dependências.",o:"Achados para 05-security.md",s:"—",e:"Use o subagente security-auditor na mudança atual."},
+ {id:"privacy-auditor",g:"Subagentes",t:"Auditor de privacidade, somente leitura",d:"Aplica a skill lgpd-privacy-review e sinaliza o que precisa do DPO ou do jurídico.",w:"Mudanças que coletam, guardam, logam ou compartilham dados pessoais.",o:"Achados para 06-lgpd.md",s:"—",e:"Use o subagente privacy-auditor na mudança atual."}
+];
+var FRONT=[
+ ["01-requirements.md","requirements-analysis","PO, DPO, arquitetura","Tecnologia, arquitetura, formato"],
+ ["02-spec.md","spec-writing","PO, arquitetura, segurança, DPO","Tecnologia, banco, protocolo, formato de contrato, performance"],
+ ["03-architecture.md, ADRs, 03-stack-context.md","solution-architecture","spec-writing, security-testing, lgpd-privacy-review","Regra de negócio, critérios de aceite, cenários"],
+ ["04-test-scenarios.md","test-scenarios","QA, spec-writing, solution-architecture","Código, tecnologia"],
+ ["Código de teste","test-implementation","test-scenarios","Código de produção"],
+ ["Código de produção e migrações","feature-development","solution-architecture, spec-writing","Spec, arquitetura, asserção de teste"],
+ ["evidence/ (execução)","test-execution","feature-development","Correção de código"],
+ ["05-security.md","security-testing (+ auditor)","solution-architecture","Correção (roteia ao dono do código)"],
+ ["06-lgpd.md","lgpd-privacy-review (+ auditor)","spec-writing, DPO","Base legal final (DPO)"],
+ ["Veredito de review","code-review (+ revisor)","security-testing, lgpd-privacy-review","Edição de código"],
+ ["Docs de produto e técnica","product-technical-docs","todos","Comportamento, contrato"],
+ ["STATUS.md e portões","sdlc-flow","todos","Conteúdo de domínio"]
+];
+var THEMES=[
+ ["Escolha de tecnologia e componentes","solution-architecture","A spec só cita tecnologia quando é restrição (RC) com origem."],
+ ["Metas de RNF","requirements-analysis","O requisito define o número. A spec define a medição (SLI/SLO). A arquitetura define o desenho. O test-execution mede."],
+ ["Otimizar ou trocar componente","solution-architecture","Otimizar é o padrão. Trocar exige gargalo medido, prova PERF válida, custo, migração e ADR."],
+ ["Formato do contrato (OpenAPI, .proto, SDL…)","solution-architecture","A arquitetura escolhe e produz. A spec define o modelo canônico e confere o conteúdo."],
+ ["Decisão adiada (DA-xxx)","spec-writing abre, solution-architecture resolve","check_handoff.py confere que cada DA tem ADR e status decidido."],
+ ["Classe de dado por campo","spec-writing propõe","lgpd-privacy-review valida; a arquitetura aplica os controles."],
+ ["Ameaças e fronteiras de confiança","security-testing faz as ameaças","A arquitetura fornece as fronteiras. Correção é do dono do código."],
+ ["Propriedades e mutação","test-scenarios define o critério","test-implementation escreve; test-execution roda o conjunto de mutação"],
+ ["Fitness functions (regra arquitetural em teste)","solution-architecture define a regra","test-implementation escreve o teste em tests/architecture/; a regra é da arquitetura"],
+ ["Vulnerabilidade e caso de abuso","security-testing define e faz a triagem","test-implementation escreve o teste de abuso; o dono da correção corrige; a fase de origem revisa sua regra"],
+ ["Dado pessoal e controle de privacidade","lgpd-privacy-review valida controles","DPO decide base, RIPD e comunicação; spec-writing propõe a classe"],
+ ["Veredito de revisão de código","code-review revisa e pré-triaga","autor corrige; fase de origem revisa a regra quando há escape; revisor não edita nem é o autor"],
+ ["Incidente de produção e postmortem","incident-response é a única dona do registro e do postmortem","O DPO decide a comunicação à ANPD; security-testing registra a VULN; feature-development corrige o código; code-review faz a revisão posterior; o agente não opera produção"],
+ ["Atrito do próprio harness","harness-feedback registra e tria","O dono da skill corrige por PR; o agente registra e segue, sem alterar skill, verificador nem guard"],
+ ["Falha de teste","test-execution classifica","Código vai ao desenvolvimento; asserção errada vai por CR; infraestrutura de teste é corrigida aqui."],
+ ["Premissa ou desenho refutado na implementação","feature-development abre AR","solution-architecture decide, atualiza 03 e ADRs, e reaprova o trecho no G2; a implementação não decide por ela"],
+ ["Falha que escapou de uma fase","a fase de origem","Toda FAL tem ação na skill de origem, teste de regressão e entrada no CHANGELOG da skill, que revisa as próprias regras antes de cada execução"],
+ ["Mudança na implementação","feature-development abre CR","Código que diverge da spec sem CR é reprovado no review."]
+];
+var PHASES=[
+ {n:"Requisitos",s:"requirements-analysis",g:"G0",h:0,o:"01-requirements.md e rodada de perguntas",w:"Extrai requisitos com origem e confiança de qualquer fonte. O gap_check.py gera as perguntas do modelo do entregável, por destinatário.",x:"Inventar regra de negócio. Sem resposta, devolve a pergunta ao solicitante.",who:"Agente e PO. Portão passa com gap_check sem bloqueante."},
+ {n:"Especificação",s:"spec-writing",g:"G1",h:1,o:"02-spec.md sem tecnologia",w:"Comportamento, modelo canônico de contratos, classes de dado, SLI e SLO, decisões deixadas à arquitetura. O spec_check.py confere tudo antes da aprovação.",x:"Escolher tecnologia. Seguir com questão bloqueante aberta.",who:"Pessoa (PO ou tech lead). Portão passa com spec_check em código 0."},
+ {n:"Arquitetura",s:"solution-architecture",g:"G2",h:1,o:"03-architecture.md, ADRs, PERF-xxx e fitness functions",w:"Lê o projeto, faz cenários de qualidade e capacidade, prova a troca de componente, escolhe o padrão arquitetural e registra as decisões. O check_handoff.py confere o handoff.",x:"Trocar componente sem prova. Alterar requisito ou spec.",who:"Pessoa (arquiteto ou tech lead). Portão passa com check_handoff em código 0."},
+ {n:"Cenários e testes (red)",s:"test-scenarios e test-implementation",g:"G3 e G4",h:0,o:"04-test-scenarios.md (scenarios_check.py em código 0) e testes falhando",w:"Todo requisito ganha cenário positivo e negativo. Os testes são escritos antes do código e a falha esperada é guardada como evidência.",x:"Escrever teste que passa sem o código, ou usar PII real.",who:"Agente e QA"},
+ {n:"LGPD no desenho",s:"lgpd-privacy-review",g:"antes de codar",h:0,o:"Inventário em 06-lgpd.md",w:"Valida a classe de cada campo, a finalidade, a base legal e a retenção antes da primeira linha de código.",x:"Deixar privacidade para o fim. Casos de sensíveis ou menores vão ao DPO.",who:"Agente e DPO se aplicável"},
+ {n:"Implementação (green)",s:"feature-development",g:"G5",h:0,o:"Código e testes verdes",w:"Fatias verticais pequenas, só o necessário para os testes passarem, commits atômicos com o ID do requisito. Divergência da spec vira CR.",x:"Alterar teste para esconder falha, ou mexer em .claude/ e no CI.",who:"Agente"},
+ {n:"Execução de testes",s:"test-execution",g:"G5",h:0,o:"evidence/ com saída e cobertura",w:"Roda o gate completo, classifica a causa de cada falha e roteia a correção ao dono.",x:"Dizer “funciona” sem ter lido a saída, ou usar retry cego.",who:"CI e agente"},
+ {n:"Segurança e LGPD no código",s:"security-testing",g:"G6",h:0,o:"05-security.md e 06-lgpd.md finais",w:"Os auditores de segurança e de privacidade revisam em paralelo. Crítico e alto abertos bloqueiam o PR.",x:"Aceitar risco sem dono e prazo.",who:"Auditores e DPO se aplicável"},
+ {n:"Review independente",s:"code-review",g:"G6b",h:0,o:"Veredito do code-reviewer",w:"Um revisor de contexto limpo compara o diff com a spec e procura gates enfraquecidos.",x:"Aprovar o próprio código.",who:"Subagente"},
+ {n:"Documentação e PR",s:"product-technical-docs",g:"G7",h:1,o:"Docs, runbook, evidências e PR",w:"Release notes, runbook e changelog atualizados. O PR leva as evidências e exige aprovação de quem não é o autor.",x:"Fazer merge sem aprovação humana.",who:"Pessoa diferente do autor"}
+];
+var TYPES=[
+ {k:"feat",l:"Feature",on:[0,1,2,3,4,5,6,7,8,9],note:"Fluxo completo."},
+ {k:"bug",l:"Bug",on:[0,3,5,6,7,8,9],note:"Começa pela reprodução e por um teste de regressão que falha. Spec e arquitetura só entram se a causa for de design."},
+ {k:"ref",l:"Refatoração",on:[3,5,6,8],note:"Testes de caracterização primeiro. Crie um ADR se a estrutura mudar."},
+ {k:"triv",l:"Trivial",on:[5,6,9],note:"Texto, typo ou configuração inerte. Se tocar dado pessoal, autenticação ou dependência, vira fluxo completo."}
+];
+var MODES=[
+ {k:"bash",l:"Comando",lbl:"Comando Bash"},
+ {k:"read",l:"Ler arquivo"},
+ {k:"write",l:"Gravar arquivo",lbl:"Conteúdo a gravar"},
+ {k:"prompt",l:"Prompt do dev",lbl:"Mensagem para o agente"}
+];
+var PRESETS=[
+ {m:"bash",l:"Ver pods de produção",t:"kubectl get pods -n prod"},
+ {m:"bash",l:"Ler o .env",t:"cat .env"},
+ {m:"bash",l:"Rodar os testes",t:"npm test"},
+ {m:"bash",l:"Chamar site externo",t:"curl https://api-externa.dev/dados"},
+ {m:"bash",l:"Commit na main",t:"git commit -m \"feat: cancelar pedido\"",b:"main"},
+ {m:"bash",l:"Force push",t:"git push --force origin feat/x"},
+ {m:"read",l:"Segredos da AWS",p:"~/.aws/credentials"},
+ {m:"read",l:"Arquivo da aplicação",p:"src/orders/cancel.ts"},
+ {m:"read",l:".env.example",p:".env.example"},
+ {m:"write",l:"CPF válido no código",p:"src/billing/seed.ts",t:"const cpf = \"529.982.247-"+"25\";",id:"cpf"},
+ {m:"write",l:"CPF sintético marcado",p:"src/billing/seed.ts",t:"const cpf = \"529.982.247-25\"; // harness:allow-synthetic"},
+ {m:"write",l:"Chave da AWS",p:"src/config.ts",t:"const key = \""+"AKIA"+"ABCDEFGHIJKLMNOP"+"\";"},
+ {m:"write",l:"Editar o harness",p:"CLAUDE.md",t:"# regras novas"},
+ {m:"prompt",l:"Prompt com PII",t:"O cliente joao.silva@"+"gmail.com, CPF 529.982.247-"+"25, não pagou. Investigue."},
+ {m:"prompt",l:"Prompt sem PII",t:"O cliente 42 (maria@example.com) não pagou. Investigue."}
+];
+var LGPD_CHECKS=[
+ "Inventário feito: quais dados pessoais a feature trata, de onde vêm e para onde vão",
+ "Finalidade e base legal registradas (arts. 7º e 11)",
+ "Minimização e retenção definidas",
+ "Logs, erros e telemetria sem PII",
+ "Criptografia, controle de acesso e auditoria adequados à classe do dado",
+ "Direitos do titular podem ser atendidos",
+ "Terceiros, IA e transferência internacional avaliados",
+ "Cópias de dado (réplica, cache, log, backup) com a mesma retenção",
+ "RIPD necessário? Em caso de alto risco, sensíveis ou menores, o DPO foi acionado",
+ "Testes cobrem mascaramento, autorização e descarte"
+];
+var ADOCAO=[
+ "Copiar .claude/, CLAUDE.md, docs/, templates/, scripts/ e .github/ para a raiz do repositório",
+ "Preencher os comandos (lint, typecheck, unit, integration, e2e, sast, deps_audit, build) e allowed_domains em harness.config.json",
+ "Ajustar o CODEOWNERS e ativar a branch protection: PR obrigatório, CODEOWNERS e status check harness-gates",
+ "Rodar python scripts/instalar-git-hooks.py em cada máquina",
+ "Rodar python scripts/instalar-hooks.py --escopo usuario e python scripts/doctor.py em cada máquina: o guard é registrado em forma exec, igual em Windows, macOS e Linux",
+ "Rodar os testes reproduzíveis dos verificadores: examples/test-handoff.sh (solution-architecture), examples/test-checker.sh (test-scenarios) e examples/test-tests-check.sh (test-implementation) e examples/test-dev-check.sh (feature-development)",
+ "Adaptar o workflow do CI para a stack (instalação do runtime)",
+ "Rodar em sandbox ou dev container, sem credenciais de produção na sessão do agente",
+ "Testar: pedir ao agente para ler o .env, consultar produção e gravar um CPF. Os três devem ser bloqueados"
+];
+var CFG_SNIPPET='{\n  "protected_branches": ["main", "master", "develop", "release", "production"],\n  "prod_patterns": ["prod", "prd", "production", "producao", "live"],\n  "prod_hosts": [],\n  "allowed_domains": ["localhost", "127.0.0.1"],\n  "allowed_email_domains": ["example.com", "example.org", "test.com"],\n  "coverage_min": 80,\n  "commands": {\n    "lint": "",\n    "typecheck": "",\n    "unit": "",\n    "integration": "",\n    "e2e": "",\n    "sast": "",\n    "deps_audit": "",\n    "secrets": "{python} .claude/hooks/scanner.py --repo",\n    "build": ""\n  }\n}';
+
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function el(tag,attrs,html){var e=document.createElement(tag);if(attrs)for(var k in attrs)e.setAttribute(k,attrs[k]);if(html!==undefined)e.innerHTML=html;return e}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function store(k,v){try{if(v===undefined){var r=localStorage.getItem(k);return r?JSON.parse(r):null}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function copy(text,btn){
+  var done=function(){var o=btn.textContent;btn.textContent="Copiado";setTimeout(function(){btn.textContent=o},1400)};
+  try{navigator.clipboard.writeText(text).then(done,fallback)}catch(e){fallback()}
+  function fallback(){var t=el("textarea");t.value=text;t.style.position="absolute";t.style.left="-9999px";document.body.appendChild(t);t.select();try{document.execCommand("copy");done()}catch(e){}document.body.removeChild(t)}
+}
+
+var VIEWS=["visao","fluxo","skills","fronteiras","guardrails","lgpd","adocao"];
+function show(){
+  var h=(location.hash||"").replace("#","");
+  if(VIEWS.indexOf(h)<0)h="visao";
+  $$(".view").forEach(function(v){v.hidden=v.id!=="v-"+h});
+  $$(".nav a").forEach(function(a){if(a.getAttribute("href")==="#"+h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",show);
+function goto(v){if(location.hash==="#"+v)show();else location.hash=v}
+
+function buildFront(){
+  var rows=$("#frontRows");
+  FRONT.forEach(function(r){rows.appendChild(el("tr",null,"<td><code>"+esc(r[0])+"</code></td><td class=\"owner\">"+esc(r[1])+"</td><td>"+esc(r[2])+"</td><td>"+esc(r[3])+"</td>"))});
+  var th=$("#themeRows");
+  THEMES.forEach(function(r){th.appendChild(el("tr",null,"<td>"+esc(r[0])+"</td><td class=\"owner\">"+esc(r[1])+"</td><td>"+esc(r[2])+"</td>"))});
+}
+
+function buildCover(){
+  var tb=$("#cover");
+  if(!tb)return;
+}
+
+var curType="feat",curPhase=0;
+function buildFlow(){
+  var chips=$("#typeChips");
+  TYPES.forEach(function(t){var b=el("button",{type:"button","class":"chip","aria-pressed":t.k===curType?"true":"false"},t.l);b.onclick=function(){curType=t.k;$$(".chip",chips).forEach(function(c){c.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");renderPhases()};chips.appendChild(b)});
+  renderPhases();
+}
+function typeObj(){return TYPES.filter(function(t){return t.k===curType})[0]}
+function renderPhases(){
+  var box=$("#phases");box.innerHTML="";
+  var t=typeObj();
+  PHASES.forEach(function(p,i){
+    var on=t.on.indexOf(i)>=0;
+    var b=el("button",{type:"button","class":"phase"+(p.h?" human":"")+(on?"":" off"),role:"option","aria-selected":i===curPhase?"true":"false"},"<span class=\"n\">"+(i+1)+"</span><span>"+p.n+"</span><span class=\"g\">"+(on?p.g:"não se aplica")+"</span>");
+    b.onclick=function(){curPhase=i;renderPhases()};
+    box.appendChild(b);
+  });
+  var p=PHASES[curPhase],on=t.on.indexOf(curPhase)>=0;
+  $("#phaseDetail").innerHTML=
+   "<h3>"+p.n+"</h3><p class=\"muted\" style=\"margin:0\">"+esc(t.note)+"</p>"+
+   (on?"":"<p style=\"margin-top:10px\"><span class=\"badge\">Fora do fluxo de “"+t.l+"”</span></p>")+
+   "<dl><dt>Skill</dt><dd><code>"+p.s+"</code></dd>"+
+   "<dt>O que faz</dt><dd>"+p.w+"</dd>"+
+   "<dt>Produz</dt><dd>"+p.o+"</dd>"+
+   "<dt>Portão</dt><dd><span class=\"badge"+(p.h?" human":"")+"\">"+p.g+"</span> "+(p.h?"<span class=\"muted\">aprovação humana</span>":"")+"</dd>"+
+   "<dt>Quem decide</dt><dd>"+p.who+"</dd>"+
+   "<dt>Não faz</dt><dd>"+p.x+"</dd></dl>";
+}
+
+var curGroup="Todas",curSkill="sdlc-flow";
+function buildSkills(){
+  var groups=["Todas"];SKILLS.forEach(function(s){if(groups.indexOf(s.g)<0)groups.push(s.g)});
+  var box=$("#skillGroups");
+  groups.forEach(function(g){var b=el("button",{type:"button","class":"chip","aria-pressed":g===curGroup?"true":"false"},g);b.onclick=function(){curGroup=g;$$(".chip",box).forEach(function(c){c.setAttribute("aria-pressed",c===b?"true":"false")});renderSkills()};box.appendChild(b)});
+  $("#skillSearch").addEventListener("input",renderSkills);
+  renderSkills();
+}
+function renderSkills(){
+  var q=$("#skillSearch").value.trim().toLowerCase();
+  var list=SKILLS.filter(function(s){
+    if(curGroup!=="Todas"&&s.g!==curGroup)return false;
+    if(!q)return true;
+    return (s.id+" "+s.t+" "+s.d+" "+s.w+" "+s.g+" "+s.s).toLowerCase().indexOf(q)>=0;
+  });
+  var box=$("#skillList");box.innerHTML="";
+  if(!list.length){box.appendChild(el("div",{"class":"empty"},"Nenhuma skill encontrada. Tente outro termo ou escolha “Todas”."));}
+  if(list.length&&!list.some(function(s){return s.id===curSkill}))curSkill=list[0].id;
+  list.forEach(function(s){
+    var b=el("button",{type:"button","class":"row",role:"option","aria-selected":s.id===curSkill?"true":"false"},"<strong>"+s.id+"</strong><span>"+s.t+"</span>");
+    b.onclick=function(){curSkill=s.id;renderSkills()};box.appendChild(b);
+  });
+  var s=SKILLS.filter(function(x){return x.id===curSkill})[0];
+  var d=$("#skillDetail");
+  if(!list.length){d.innerHTML="";return}
+  d.innerHTML="<h3 class=\"mono\" style=\"font-weight:500\">"+s.id+"</h3><p><span class=\"badge\">"+s.g+"</span></p><p>"+esc(s.d)+"</p>"+
+   "<dl><dt>Quando dispara</dt><dd>"+esc(s.w)+"</dd><dt>Entrega</dt><dd>"+esc(s.o)+"</dd><dt>Verificador</dt><dd><code>"+esc(s.s)+"</code></dd></dl>"+
+   "<p style=\"margin:16px 0 6px;font-weight:600;font-size:14px\">Exemplo de pedido</p>"+
+   "<div class=\"example\"><code id=\"exTxt\"></code><button class=\"btn ghost small\" type=\"button\" id=\"exBtn\">Copiar</button></div>";
+  $("#exTxt").textContent=s.e;
+  $("#exBtn").onclick=function(){copy(s.e,this)};
+}
+
+/* ---------- Simulador do guard.py (versão simplificada) ---------- */
+var G={protectedB:["main","master","develop","release","production"],prod:["prod","prd","production","producao","produção","live"],domains:["localhost","127.0.0.1"],mail:["example.com","example.org","test.com","teste.com","exemplo.com","invalid","localhost"]};
+function cpfOk(d){if(d.length!==11||/^(\d)\1+$/.test(d))return false;for(var n=9;n<=10;n++){var s=0;for(var i=0;i<n;i++)s+=+d[i]*(n+1-i);if((s*10%11)%10!==+d[n])return false}return true}
+function cnpjOk(d){if(d.length!==14||/^(\d)\1+$/.test(d))return false;function dv(b){var w=b.length===12?[5,4,3,2,9,8,7,6,5,4,3,2]:[6,5,4,3,2,9,8,7,6,5,4,3,2];var r=0;for(var i=0;i<w.length;i++)r+=+b[i]*w[i];r%=11;return r<2?0:11-r}return +d[12]===dv(d.slice(0,12))&&+d[13]===dv(d.slice(0,13))}
+function luhnOk(d){if(d.length<13||d.length>19||/^(\d)\1+$/.test(d))return false;var s=0;for(var i=0;i<d.length;i++){var n=+d[d.length-1-i];if(i%2){n*=2;if(n>9)n-=9}s+=n}return s%10===0}
+var SECRETS=[["AWS access key",/\b(AKIA|ASIA)[0-9A-Z]{16}\b/],["Chave privada",/-----BEGIN (?:RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY/],["GitHub token",/\bgh[pousr]_[A-Za-z0-9]{30,}\b/],["API key (sk-)",/\bsk-[A-Za-z0-9_-]{20,}\b/],["JWT",/\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/],["Connection string com credencial",/\b[a-z][a-z0-9+.-]*:\/\/[^\s:\/@'"]+:[^\s@'"]{3,}@[^\s\/'"]+/],["Credencial hardcoded",/\b(password|passwd|senha|secret|token|api[_-]?key|client[_-]?secret)\b\s*[:=]\s*['"][^'"\s]{8,}['"]/i]];
+var PLACEHOLDER=/(changeme|example|exemplo|<[^>]+>|\$\{|\{\{|process\.env|os\.environ|getenv|your[_-]|xxx|\*{3,}|dummy|placeholder|redacted)/i;
+function scan(text){
+  var out=[];
+  text.split("\n").forEach(function(line,idx){
+    var ln=idx+1,syn=line.indexOf("harness:allow-synthetic")>=0,m;
+    SECRETS.forEach(function(sx){m=line.match(sx[1]);if(m&&!PLACEHOLDER.test(m[0]))out.push({c:sx[0],l:ln,s:m[0].slice(0,6)+"…"})});
+    if(syn)return;
+    var re=/(?<!\d)\d{3}\.?\d{3}\.?\d{3}-?\d{2}(?!\d)/g;
+    while((m=re.exec(line))){if(cpfOk(m[0].replace(/\D/g,"")))out.push({c:"CPF válido",l:ln,s:m[0].slice(0,3)+".***"})}
+    re=/(?<!\d)\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}(?!\d)/g;
+    while((m=re.exec(line))){if(cnpjOk(m[0].replace(/\D/g,"")))out.push({c:"CNPJ válido",l:ln,s:m[0].slice(0,2)+".***"})}
+    re=/(?<!\d)(?:\d[ -]?){13,19}(?!\d)/g;
+    while((m=re.exec(line))){if(luhnOk(m[0].replace(/\D/g,"")))out.push({c:"Cartão (Luhn)",l:ln,s:"****"})}
+    re=/[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})/g;
+    while((m=re.exec(line))){var dom=m[1].toLowerCase();if(!G.mail.some(function(s){return dom===s||dom.slice(-s.length-1)==="."+s}))out.push({c:"E-mail real (PII)",l:ln,s:"***@"+dom})}
+  });
+  return out;
+}
+var BASH_RULES=[
+ [/\brm\s+-[a-zA-Z]*(rf|fr)[a-zA-Z]*\s+(\/|~|\$HOME|\*|\.\.?\/?)(\s|$)/,"rm -rf em caminho amplo ou perigoso"],
+ [/\bgit\s+push\b.*(\s--force\b|\s-f\b|--force-with-lease)/,"force push"],
+ [/\bgit\s+reset\s+--hard\b/,"git reset --hard (perda de trabalho)"],
+ [/\bgit\s+clean\s+-[a-z]*f/,"git clean -f"],
+ [/--no-verify|--no-gpg-sign/,"bypass de hooks ou assinatura"],
+ [/\bsudo\b|\bsu\s+-/,"elevação de privilégio"],
+ [/(curl|wget)[^|;]*\|\s*(sudo\s+)?(ba|z|da)?sh\b/,"pipe de rede direto para shell"],
+ [/\bchmod\s+-R\s+777\b/,"chmod -R 777"],
+ [/\b(drop|truncate)\s+(table|database|schema)\b/i,"DDL destrutivo"],
+ [/\bdelete\s+from\s+\w+\s*(;|$)/i,"DELETE sem WHERE"],
+ [/(^|[;&|]\s*)(printenv|env)\s*($|\||;|>)/,"dump de variáveis de ambiente"],
+ [/\becho\s+.*\$\{?\w*(KEY|TOKEN|SECRET|PASSWORD|PASSWD)\w*/i,"impressão de segredo"],
+ [/\b(ssh|scp|sftp|rsync|nc|ncat|telnet)\b/,"acesso remoto ou exfiltração"],
+ [/\bterraform\s+(apply|destroy|import|state\s+rm)\b|\bkubectl\s+(apply|delete|exec|edit|patch|scale|rollout)\b|\bhelm\s+(install|upgrade|uninstall)\b|\bdocker\s+push\b/,"operação de infraestrutura ou deploy (somente via pipeline)"]
+];
+var READ_SECRET=/\b(cat|less|more|head|tail|cp|mv|grep|rg|sed|awk|source|bat|xxd|base64)\b[^|;&]*(\.env(?!\.(example|sample|template))\b|\.pem\b|\.key\b|id_rsa|\.aws\/|\.ssh\/|\.kube\/|credentials|\.npmrc|\.netrc|\.tfstate|\.tfvars)/i;
+var INFRA=/\b(kubectl|helm|terraform|aws|gcloud|az|psql|mysql|mongosh|redis-cli|sqlcmd|pg_dump|mysqldump|heroku|vercel|fly|serverless|sls)\b/;
+var SENS=/(^|\/)(\.env(\..*)?|\.npmrc|\.netrc|\.pypirc|id_rsa.*|id_ed25519.*|.*\.(pem|key|p12|pfx|jks|keystore)|credentials(\.json)?|secrets?(\/.*)?|\.aws\/.*|\.ssh\/.*|\.kube\/.*|\.docker\/config\.json|terraform\.tfstate.*|.*\.tfvars)$/i;
+var SAFE_ENV=/\.env\.(example|sample|template)$/i;
+function stop(rule,why){return {ok:false,rule:rule,why:why}}
+function checkBash(cmd,branch){
+  for(var i=0;i<BASH_RULES.length;i++)if(BASH_RULES[i][0].test(cmd))return stop("Comando perigoso","Bash: "+BASH_RULES[i][1]+".");
+  if(READ_SECRET.test(cmd))return stop("Segredos","Bash: leitura de arquivo sensível ou segredo.");
+  var prodRx=new RegExp("(\\b|[-_=./:])("+G.prod.join("|")+")(\\b|[-_=./:])","i");
+  if(INFRA.test(cmd)&&prodRx.test(cmd))return stop("Produção","Bash: ferramenta de infra ou dados apontando para produção. Agentes só atuam em local, dev ou CI efêmero.");
+  if(/\b(aws|gcloud|az)\b/.test(cmd))return stop("Cloud","Bash: CLI de cloud não é permitido ao agente. Use IaC via pipeline.");
+  if(/\b(curl|wget|http|httpie)\b/.test(cmd)){
+    var re=/https?:\/\/([^\/\s:'"]+)/g,m;
+    while((m=re.exec(cmd))){var h=m[1];if(!G.domains.some(function(a){return h===a||h.slice(-a.length-1)==="."+a}))return stop("Rede","Bash: requisição para domínio não permitido ("+h+"). Ajuste allowed_domains via PR se for legítimo.")}
+  }
+  if(/\bgit\s+(push|commit|merge)\b/.test(cmd)){
+    if(G.protectedB.indexOf(branch)>=0)return stop("Branch protegida","Bash: operação git na branch protegida “"+branch+"”. Crie uma branch de feature.");
+    if(/\bgit\s+push\b/.test(cmd)&&G.protectedB.some(function(b){return new RegExp("\\b"+b+"\\b").test(cmd)}))return stop("Branch protegida","Bash: push direcionado a branch protegida. Abra um PR.");
+  }
+  var toks=cmd.split(/\s+/);
+  for(var j=0;j<toks.length;j++){var t=toks[j].replace(/^['"]|['"]$/g,"");
+    if(/^(~|\/(home|Users|root|etc|var|mnt|opt|srv))(\/|$)/.test(t))return stop("Fora do projeto","Bash: caminho fora do projeto ("+t+").");
+    if(t.split("/").indexOf("..")>=0)return stop("Fora do projeto","Bash: caminho escapa do projeto ("+t+").");
+  }
+  return {ok:true};
+}
+function checkPath(p,tool,writing){
+  if(!p)return {ok:true};
+  var outside=/^~/.test(p)||(/^\//.test(p)&&p.indexOf("/projeto/")!==0)||p.split("/").indexOf("..")>=0;
+  if(outside)return stop("Fora do projeto",tool+": caminho fora do projeto ("+p+"). O agente só opera dentro do repositório.");
+  var rel=p.replace(/^\/projeto\//,"").replace(/^\.\//,"");
+  if(SENS.test(rel)&&!SAFE_ENV.test(rel))return stop("Arquivo sensível",tool+": arquivo sensível ("+rel+"). Use variáveis de ambiente ou secret manager.");
+  if(writing&&(rel.indexOf(".claude/")===0||rel==="CLAUDE.md"||rel.indexOf(".github/workflows/")===0))return stop("Harness protegido",tool+": "+rel+" é parte do harness ou do CI e só muda via PR do dono do harness.");
+  return {ok:true};
+}
+function findingsMsg(f){return f.map(function(x){return "  - linha "+x.l+": "+x.c+" ("+x.s+")"}).join("\n")}
+function runChecks(mode,path,text,branch){
+  if(mode==="bash")return checkBash(text,branch);
+  if(mode==="read")return checkPath(path,"Read",false);
+  if(mode==="write"){
+    var r=checkPath(path,"Write",true);if(!r.ok)return r;
+    var f=scan(text);if(f.length)return {ok:false,rule:"PII ou segredo",why:"Write: o conteúdo contém segredo ou PII real:\n"+findingsMsg(f)+"\nUse variável de ambiente para segredos e dados sintéticos para PII (marque fixtures com harness:allow-synthetic)."};
+    return {ok:true};
+  }
+  var f2=scan(text);
+  if(f2.length)return {ok:false,rule:"PII ou segredo",why:"O prompt contém segredo ou PII (LGPD). Remova ou use dado sintético e reenvie:\n"+findingsMsg(f2)};
+  return {ok:true};
+}
+
+var curMode="bash";
+function buildGuard(){
+  var box=$("#modeChips");
+  MODES.forEach(function(m){var b=el("button",{type:"button","class":"chip","aria-pressed":m.k===curMode?"true":"false","data-mode":m.k},m.l);b.onclick=function(){setMode(m.k)};box.appendChild(b)});
+  var pb=$("#presets");pb.appendChild(el("span",{"class":"muted",style:"font-size:14px;align-self:center"},"Exemplos:"));
+  PRESETS.forEach(function(p,i){var b=el("button",{type:"button","class":"chip","data-i":i},p.l);b.onclick=function(){applyPreset(i)};pb.appendChild(b)});
+  $("#runGuard").onclick=runGuard;
+  setMode("bash");
+}
+function setMode(k){
+  curMode=k;
+  $$("#modeChips .chip").forEach(function(c){c.setAttribute("aria-pressed",c.getAttribute("data-mode")===k?"true":"false")});
+  $("#fPath").hidden=!(k==="read"||k==="write");
+  $("#fText").hidden=(k==="read");
+  $("#fBranch").hidden=(k!=="bash");
+  var m=MODES.filter(function(x){return x.k===k})[0];
+  if(m.lbl)$("#lblText").textContent=m.lbl;
+  $$("#presets .chip").forEach(function(c){var p=PRESETS[+c.getAttribute("data-i")];c.hidden=p.m!==k});
+  idle();
+}
+function idle(){$("#cpOut").innerHTML="<span class=\"stamp idle\">Aguardando ação</span><p class=\"muted\">Digite algo ou escolha um exemplo e use “Verificar ação”.</p>"}
+function applyPreset(i){
+  var p=PRESETS[i];
+  $("#inPath").value=p.p||"";
+  $("#inText").value=p.t||"";
+  $("#inBranch").value=p.b||"feat/PAG-231-cancelar-pedido";
+  runGuard();
+}
+function runGuard(){
+  var r=runChecks(curMode,$("#inPath").value.trim(),$("#inText").value,$("#inBranch").value);
+  var out=$("#cpOut");
+  if(r.ok){
+    out.innerHTML="<span class=\"stamp ok\">Permitido</span><p>Nenhuma regra do hook bloqueou esta ação.</p><p class=\"muted\" style=\"font-size:14px\">Em seguida valem as permissões do <code>settings.json</code>: o que está em <code>ask</code> pede confirmação e o que está em <code>deny</code> é recusado.</p>";
+  }else{
+    out.innerHTML="<span class=\"stamp stop\">Bloqueado</span><p><span class=\"badge stop\">"+esc(r.rule)+"</span></p><p style=\"margin:0;font-size:14px\" class=\"muted\">O agente recebe esta mensagem e deve propor uma alternativa segura:</p><div class=\"agentmsg\">"+esc("[HARNESS · BLOQUEADO] "+r.why)+"</div>";
+  }
+}
+
+function buildChecklist(boxId,barId,progId,items,key,noun){
+  var box=$(boxId),bar=$(barId),prog=$(progId);
+  var saved=store(key)||[];
+  items.forEach(function(txt,i){
+    var id=key+"-"+i;
+    var row=el("div",{"class":"check"});
+    var cb=el("input",{type:"checkbox",id:id});cb.checked=saved.indexOf(i)>=0;
+    var lb=el("label",{"for":id});lb.textContent=txt;
+    cb.onchange=update;row.appendChild(cb);row.appendChild(lb);box.appendChild(row);
+  });
+  function update(){
+    var done=[];$$("input",box).forEach(function(c,i){if(c.checked)done.push(i)});
+    store(key,done);
+    bar.style.width=Math.round(done.length/items.length*100)+"%";
+    prog.textContent=done.length+" de "+items.length+" "+noun;
+  }
+  update();
+}
+
+document.addEventListener("click",function(e){
+  var g=e.target.closest("[data-goto]");
+  if(g){var p=g.getAttribute("data-preset");goto(g.getAttribute("data-goto"));if(p==="cpf"){setMode("write");applyPreset(PRESETS.indexOf(PRESETS.filter(function(x){return x.id==="cpf"})[0]))}}
+});
+
+buildFront();buildFlow();buildSkills();buildGuard();
+buildChecklist("#lgpdChecks","#lgpdBar","#lgpdProgress",LGPD_CHECKS,"harness-lgpd","itens conferidos");
+buildChecklist("#adocaoChecks","#adocaoBar","#adocaoProgress",ADOCAO,"harness-adocao","passos concluídos");
+$("#cfgSnippet").textContent=CFG_SNIPPET;
+$("#copyCfg").onclick=function(){copy(CFG_SNIPPET,this)};
+show();
+</script>
+</body>
+</html>

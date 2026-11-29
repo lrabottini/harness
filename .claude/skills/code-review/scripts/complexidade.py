@@ -8,6 +8,10 @@ concatenação de string em laço, consulta por iteração (N+1), recursão com 
 
 Uso como módulo: from complexidade import parse_hunks, estimate_functions, rank, label
 """
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import re
 
 RANK_LABEL = {(0, 0): "O(1)", (0, 1): "O(log n)", (1, 0): "O(n)", (1, 1): "O(n log n)", (2, 0): "O(n²)",

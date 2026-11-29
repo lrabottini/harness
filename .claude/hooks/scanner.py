@@ -2,6 +2,10 @@
 """Scanner de segredos e PII (LGPD). Uso como biblioteca (guard.py) ou CLI:
    scanner.py --staged | --repo | arquivo1 arquivo2 ...
 Marcador de dado sintético (só PII, nunca segredo): `harness:allow-synthetic` na mesma linha."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import json, re, subprocess, sys
 from pathlib import Path
 
@@ -90,18 +94,18 @@ def fmt(findings):
 def _cli():
     args = sys.argv[1:] or ["--staged"]
     if args[0] == "--staged":
-        diff = subprocess.run(["git", "diff", "--cached", "-U0", "--no-color"], capture_output=True, text=True).stdout
+        diff = subprocess.run(["git", "diff", "--cached", "-U0", "--no-color"], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
         text = "\n".join(l[1:] for l in diff.splitlines() if l.startswith("+") and not l.startswith("+++"))
         f = [x for x in scan_text(text) if x[0] == "high"]
         if f:
             print("PII/segredo no diff staged:\n" + fmt(f)); sys.exit(1)
         return
-    files = subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.split() if args[0] == "--repo" else args
+    files = subprocess.run(["git", "ls-files"], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.split() if args[0] == "--repo" else args
     bad = False
     for fp in files:
         p = Path(fp)
         if not p.is_file() or p.stat().st_size > 2_000_000: continue
-        try: txt = p.read_text(errors="ignore")
+        try: txt = p.read_text(encoding="utf-8", errors="ignore")
         except Exception: continue
         f = [x for x in scan_text(txt) if x[0] == "high"]
         if f: bad = True; print(f"{fp}:\n{fmt(f)}")

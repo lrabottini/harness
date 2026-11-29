@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "_comment": "Regras do incident-response. Severidades e prazos são padrões: ajuste à política da empresa copiando para docs/incident-rules.json.",
+  "severidades": ["SEV1", "SEV2", "SEV3", "SEV4"],
+  "classes": ["disponibilidade", "seguranca", "privacidade", "integridade_dados", "desempenho"],
+  "status": ["aberto", "mitigado", "resolvido", "fechado"],
+  "detectada_por": ["monitoramento", "cliente", "equipe", "teste", "terceiro"],
+  "postmortem_dias": {"SEV1": 5, "SEV2": 10},
+  "postmortem_secoes": ["Resumo", "Impacto", "Causa raiz e fatores contribuintes", "O que funcionou", "O que não funcionou", "Ações"],
+  "tipos_acao": ["prevenir", "detectar", "mitigar"],
+  "termos_de_culpa": ["culpa", "negligência", "negligencia", "incompetência", "incompetencia", "descuido", "falha do desenvolvedor", "falha da equipe de"],
+  "revisao_posterior_dias_uteis": 1,
+  "aberto_max_horas": {"SEV1": 24, "SEV2": 24},
+  "mitigado_max_dias": 7,
+  "timeline_min_linhas": {"SEV1": 4, "SEV2": 3},
+  "origens_nao_fase": ["externa", "indeterminada"]
+}

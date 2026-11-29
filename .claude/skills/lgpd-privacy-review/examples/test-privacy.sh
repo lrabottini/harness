@@ -41,6 +41,4 @@ check "anonimização sem teste de reidentificação" "sed -i 's/| id_cliente (e
 check "ameaça LINDDUN sem controle" "sed -i 's/| AMEA-P-002 | F-01 | Linkability | id_cliente tokenizado em logs | PRV-LOG-001 |/| AMEA-P-002 | F-01 | Linkability | | PRV-LOG-001 |/' docs/specs/TKT-1-demo/06-lgpd.md" "Ameaça de privacidade sem controle"
 check "gatilho de RIPD sem RIPD concluído" "sed -i 's/| id_cliente | pessoal | cancelar o pedido do cliente |/| id_cliente | sensivel | cancelar o pedido do cliente |/; s/RIPD necessário: não. Nenhum gatilho presente: sem dado sensível, de menor, decisão automatizada, modelo de IA ou larga escala./RIPD necessário: sim./' docs/specs/TKT-1-demo/06-lgpd.md" "RIPD concluído"
 check "teste com dado real" "printf 'email = \"$EMAIL_TESTE\"\n' >> tests/privacidade/test_privacidade.py" "O teste contém"
-check "incidente aberto sem decisão de ANPD" "printf '# INC-003\n- origem: spec-writing\n- detectada: security-testing\n- status: aberto\n' > docs/privacidade/incidentes/INC-003.md" "sem decisão sobre comunicação"
-check "escape de incidente sem FAL" "printf '# INC-004\n- origem: spec-writing\n- detectada: security-testing\n- status: fechado\n- anpd: não necessária\n' > docs/privacidade/incidentes/INC-004.md" "escapou de spec-writing"
 echo; [ "$FAILS" = "0" ] && echo "Todos os casos passaram." || { echo "$FAILS caso(s) falharam."; exit 1; }

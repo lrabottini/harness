@@ -4,6 +4,10 @@
 Uso: perf_evidence_check.py docs/specs/<feature>/evidence/perf/PERF-001.md
 Formato: pares 'chave: valor' e uma tabela de execuções com colunas execucao | p95_ms | p99_ms | erro_pct.
 Código de saída 0 se válida, 1 se inválida."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import re, statistics, sys
 from pathlib import Path
 

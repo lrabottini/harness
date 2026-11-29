@@ -8,6 +8,10 @@ Condições (todas obrigatórias):
   4. cada caminho references/*.md citado no SKILL.md existe (sem link quebrado)
 Uso: refs_check.py [--root .] [--min-refs 10] [--min-chars 600] [--skill NOME]
 Código de saída 1 se alguma skill não atende ao critério."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, re, sys
 from pathlib import Path
 
@@ -18,6 +22,12 @@ def main():
     ap.add_argument("--min-chars", type=int, default=600)
     ap.add_argument("--skill")
     a = ap.parse_args()
+    politica = {}
+    try:
+        import json as _j
+        politica = _j.loads((Path(a.root) / "scripts" / "refs-policy.json").read_text(encoding="utf-8")).get("min_refs", {})
+    except Exception:
+        pass
     base = Path(a.root) / ".claude" / "skills"
     skills = [base / a.skill] if a.skill else sorted(p for p in base.iterdir() if p.is_dir())
     falhas = 0
@@ -25,8 +35,9 @@ def main():
         problemas = []
         refs_dir = s / "references"
         arquivos = sorted(refs_dir.glob("*.md")) if refs_dir.exists() else []
-        if len(arquivos) < a.min_refs:
-            problemas.append(f"{len(arquivos)} referências (mínimo {a.min_refs})")
+        minimo = politica.get(s.name, a.min_refs)
+        if len(arquivos) < minimo:
+            problemas.append(f"{len(arquivos)} referências (mínimo {minimo})")
         sk = (s / "SKILL.md").read_text(encoding="utf-8", errors="ignore") if (s / "SKILL.md").exists() else ""
         for f in arquivos:
             t = f.read_text(encoding="utf-8", errors="ignore")

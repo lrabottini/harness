@@ -1,0 +1,16 @@
+# PC-NNN · título curto
+- data: AAAA-MM-DD
+- skill: <skill | harness | hook | plugin>
+- componente: skill | verificador | hook | referencia | template | processo
+- severidade: baixa | media | alta
+- status: nova | triada | promovida | resolvida | descartada | duplicada
+- o_que_tentei: o comando ou passo, com o contexto mínimo
+- o_que_esperava: o que a documentação ou o exemplo prometem
+- o_que_aconteceu: o resultado real, sem dados sensíveis
+- correcao_sugerida: o que mudaria, concreto
+- evidencia: arquivo:linha ou verificador e código de saída
+- dono: (preenchido na triagem)
+- promovida_para: FAL-NNN (se promovida)
+- resolvida_em: versão ou commit (se resolvida)
+- duplicata_de: PC-NNN (se duplicada)
+- motivo: (se descartada)

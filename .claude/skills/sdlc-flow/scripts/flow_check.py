@@ -3,6 +3,10 @@
 
 Uso: flow_check.py --feature-dir docs/specs/<f> --root <raiz> [--today AAAA-MM-DD] [--all] [--json] [--max-blocking 5]
 Código de saída 1 se houver bloqueante. Portões humanos (G1, G2, G7) exigem aprovador de papel real; o agente não aprova."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, json, re, sys, unicodedata
 from collections import Counter, defaultdict
 from datetime import date, datetime
