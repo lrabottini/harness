@@ -8,6 +8,9 @@ regressão e entrada no histórico da skill alvo; falha alta aberta bloqueando a
 Código de saída 1 se houver bloqueante."""
 import argparse, json, re, sys
 from collections import Counter, defaultdict
+
+# Saída em UTF-8 independentemente da codificação do console/pipe (ex.: cp1252 no Windows).
+sys.stdout.reconfigure(encoding="utf-8")
 from datetime import date, datetime
 from pathlib import Path
 
