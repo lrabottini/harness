@@ -62,8 +62,18 @@ Referências: `references/bigo-notacao.md`, `references/bigo-validacao-estatica-
 ## Exemplos e testes
 `examples/feature-exemplo/` (diff limpo, relatório com ressalva, escape com FAL, contrato de complexidade e medições em paridade), `examples/incompleto/` (diff com anti-gaming e antipadrões, relatório incoerente), `examples/test-review.sh` (18 casos) e `examples/test-bigo.sh` (10 casos de Big O: custo acima do declarado, caminho quente, recursão exponencial, medição contraditória, ausente e inconclusiva, declaração ilegível e busca binária sem alarme).
 
+## Recuperação de falhas
+| Sintoma | Causa provável | Ação |
+|---|---|---|
+| `review_check.py` aponta autor e revisor iguais | Revisão sem independência | Peça outro revisor, ou um subagente com contexto limpo |
+| Veredito contradiz os achados | Aprovação com bloqueador ou alto aberto | Recalcule: bloqueador ou alto aberto reprova; médio aberto aprova com ressalvas |
+| Bloqueador sem sugestão de correção | Achado sem mudança proposta | Escreva a mudança concreta e o teste em `sugestoes-REVISAO-NNN.md` |
+| PR grande demais | Mais de 20 arquivos ou 400 linhas | Divida em fatias antes de revisar |
+| Medição de Big O inconclusiva | Faixa de n estreita ou ruído alto | Refaça com pelo menos 4 tamanhos, faixa de 8 vezes e 5 execuções por tamanho |
+
 ## Retroalimentação
 Antes de executar, leia as ações abertas em que esta skill é alvo (`docs/retro/acoes/`). Todo escape que a revisão encontrou vira FAL com ACAO na fase de origem. Ver `docs/guardrails/retroalimentacao.md`.
+Atrito durante o uso (instrução que falha, verificador que erra, referência desatualizada, guard que bloqueia o que não devia) é registrado com a skill `harness-feedback` (`papercut_new.py`), sem esperar virar falha.
 
 ## Não faz
 Edita código · aprova o próprio código · aprova com bloqueador ou alto aberto · bloqueia por preferência pessoal · copia segredo ou dado pessoal para comentário · decide arquitetura ou base legal · substitui security-testing ou lgpd-privacy-review.

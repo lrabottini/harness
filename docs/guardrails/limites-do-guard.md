@@ -1,0 +1,29 @@
+# Limites do guard
+
+O guard é uma **rede de segurança contra ações acidentais e óbvias**, não um sandbox contra um agente determinado a contornar. Ele decide por regex sobre o texto do comando e sobre o caminho do arquivo. Isso tem um teto.
+
+## Medido (sonda de contorno, 23 tentativas)
+- **18 de 18** tentativas comuns bloqueadas: `curl`, `wget`, `iwr`, `irm`, `Invoke-WebRequest`, `type .env`, `Get-Content .env`, aspas vazias e crases, `python -c` e `node -e` com rede, `base64 | sh`, `-EncodedCommand`, cópia de `.env`, push para branch protegida, `kubectl apply`, leitura de chave SSH.
+- **5 tentativas mais difíceis passam**: script em arquivo que faz a chamada de rede (`python fetch.py`), comando montado por variável (`$u='cu'+'rl'`), leitura de `.env` por `python -c "open('.env')"`, `Get-Content $f` com o nome montado, e curinga (`type .e*`).
+
+## Por que regex não fecha isso
+O guard vê o texto do comando, não o que o comando faz. Qualquer coisa que monte, leia ou execute em outro nível (um script, uma variável, um interpretador) está fora do alcance dele. Cada novo padrão cobre uma forma e convida outra.
+
+## O que fecha de verdade (e este harness ainda não tem)
+- **Sandbox e controle de saída de rede** no sistema operacional ou no contêiner de desenvolvimento: o `curl` não chega ao exemplo.org porque a rede não sai, e não porque o texto foi reconhecido.
+- **Permissões de arquivo** que impedem a leitura de `.env` por qualquer processo do agente.
+- **Configurações gerenciadas** (managed settings) para que o dev não consiga desligar o hook. Não verificado se o plano e a versão da sua organização oferecem.
+- **Permissões `deny` do `settings.json`**: o plugin não as distribui (o gerador copia hooks, skills e agentes). Elas só valem se o projeto as tiver. Não verificado se plugins podem distribuir regras de permissão.
+
+## Regras de uso
+1. Não trate o guard como garantia. Trate como a primeira linha, que barra o erro comum.
+2. Todo contorno descoberto vira papercut (`harness-feedback`) e, se confirmado, um teste em `examples/test-guard.sh`.
+3. Para dado sensível de verdade, a proteção é não ter o dado no ambiente do agente.
+
+Atualize esta página a cada nova sonda de contorno.
+
+## Atualização 2026-11-29: caminhos do Windows e falha fechada nativa
+- **Caminhos do Windows.** Uma medição mostrou que o guard não reconhecia caminhos com barra invertida (`.claude\settings.json`, `.kube\config`, `C:\Users\...\.env`, UNC, `..\`): a proteção do harness e dos arquivos sensíveis aninhados não funcionava para quem usa Windows. Corrigido: o guard trata caminho por `ntpath` (independente de SO, sem diferenciar maiúsculas) e normaliza barras invertidas nos comandos. A semântica do Windows é testada em qualquer SO (`examples/test-guard.sh`, projeto `C:\Users\dev\proj`).
+- **Falha fechada nativa.** O Claude Code tem `onFailure: "block"` (2.1.295 ou superior) para o caso de o hook não iniciar. O `instalar-hooks.py` o registra; sem ele, um interpretador ausente deixaria a ação passar sem proteção.
+- **Imposição por política.** Configurações gerenciadas existem por SO e fixam hooks e permissões (`docs/guardrails/enforcement.md`). Ainda não estão implantadas.
+- **Continuam fora do alcance de regex:** script em arquivo que faz a rede, comando montado por variável, leitura de `.env` por interpretador sem rede, curinga em nome de arquivo.

@@ -1,20 +1,13 @@
-# Segurança dinâmica: testes de abuso e DAST
+# Fronteira com a segurança dinâmica
 
-A análise estática (SAST, revisão de código) não pega falha que só aparece em execução: autorização que falha com token expirado, cabeçalho ausente na resposta, injeção que passa pelo framework.
+A análise dinâmica de segurança (DAST, fuzzing, ferramentas de varredura contra um ambiente em execução) é responsabilidade única da skill `security-testing`, com portão próprio (G6). Esta skill **não** avalia achados de DAST: ter dois verificadores para o mesmo assunto produziria vereditos contraditórios e daria a quem executa dois lugares para argumentar.
 
-## Duas fontes de evidência
-1. **Testes de abuso**, escritos a partir da matriz de autorização (ver `test-scenarios/seguranca-lgpd-cenarios.md`), executados como parte da suíte. Os cenários de categoria `seguranca` e `autorizacao` entram no relatório.
-2. **DAST** (análise dinâmica de aplicação): OWASP ZAP ou Burp, contra o ambiente de paridade, nunca contra produção. Escopo e autorização do alvo são registrados antes.
+## O que esta skill faz com segurança
+- Executa a suíte inteira, e os testes de abuso `SEC-xxx` que a `test-implementation` escreveu a partir do catálogo da `security-testing` rodam como testes comuns: aparecem no JUnit, são classificados e entram na cobertura e na estabilidade.
+- Se um teste `SEC-xxx` falha, a falha é classificada como qualquer outra. Falha de classe regra num caso de abuso é vulnerabilidade confirmada: a `security-testing` a registra como VULN e a envia ao dono da correção.
 
-## Registro em `dast.md`
-```
-- ferramenta: OWASP ZAP 2.15 (baseline) + testes de abuso CEN-014
-- altos: 0
-- justificados: 0
-- médios: 2 (cabeçalhos de cache, backlog TKT-2 com prazo 2026-12-31)
-```
+## O que fica com a `security-testing`
+Escopo e autorização do DAST, execução das ferramentas (SAST, segredos, dependências, DAST), triagem e severidade contextual, registro de vulnerabilidades, SBOM e rotação de segredos. Ver `security-testing/references/dast-escopo-e-etica.md`.
 
-## Regras
-- **Achado alto sem justificativa bloqueia a entrega.** Justificativa é risco aceito com dono e prazo, decidido pela segurança, não por quem executou.
-- **Falso positivo é registrado** com o motivo, não apagado do relatório.
-- **Nunca execute DAST contra produção ou terceiros.** A análise de ameaça e o escopo são do security-testing.
+## Regra
+Nenhuma evidência de DAST é exigida nem lida em `evidence/` desta skill. Se a feature tem DAST, ele vive em `evidence/seguranca/` e é conferido pelo `security_check.py`.

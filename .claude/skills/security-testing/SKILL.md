@@ -30,8 +30,18 @@ Crítica e alta abertas bloqueiam o G6. Média tem plano com prazo. Baixa vai pa
 - Segredo exposto: rotação registrada em `docs/security/rotacao.md` antes de considerar o achado tratado. O histórico do git continua expondo o valor antigo; a decisão de reescrever o histórico é registrada.
 - Dado pessoal em vulnerabilidade: DPO informado; comunicação à autoridade é decisão do DPO e do jurídico.
 
+## Recuperação de falhas
+| Sintoma | Causa provável | Ação |
+|---|---|---|
+| `security_check.py` aponta caso P1 sem teste | Catálogo gerado, teste não escrito | Entregue `catalogo.md` à `test-implementation` e confira o SEC-xxx no nome do teste |
+| DAST sem escopo registrado | Execução dinâmica sem autorização | Registre alvo de paridade, autorização e janela em `escopo-dast.md` antes de rodar |
+| Segredo detectado | Valor no código ou no histórico | Rotacione o segredo e registre em `docs/security/rotacao.md`; remover do arquivo não basta |
+| Falso positivo sem prova | Descarte por opinião | Anexe a prova do caminho inalcançável em `triagem.json`; sem prova o achado continua aberto |
+| Ferramenta indisponível (Semgrep, ZAP e outras) | Ambiente sem a ferramenta | Registre em Não revisado, com o motivo; não omita a categoria nem aprove por ausência de achado |
+
 ## Retroalimentação
 Cada vulnerabilidade que escapou de uma fase anterior vira uma FAL com ação na fase de origem. Quem aceita a ação revisa a regra daquela fase (por exemplo, a spec passa a exigir o caso de abuso da matriz; o solution-architecture passa a exigir o controle de criptografia). A ação só fecha com teste de regressão e entrada no histórico da skill alvo. O `security_check.py` reprova escape sem falha registrada e causa "a definir" na falha. Ver `docs/guardrails/retroalimentacao.md`.
+Atrito durante o uso (instrução que falha, verificador que erra, referência desatualizada, guard que bloqueia o que não devia) é registrado com a skill `harness-feedback` (`papercut_new.py`), sem esperar virar falha.
 
 ## Metodologias
 | Referência | Uso |

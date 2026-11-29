@@ -25,7 +25,7 @@ Antes de cada fatia, decida por escrito (ver `references/juizo-de-staff.md`):
 1. Escolha a próxima fatia vertical do plano em `03-architecture.md`. Pequena o bastante para revisar em uma sessão.
 2. **Refatoração antes do comportamento.** Se a área precisa de estrutura nova, faça a refatoração em commit próprio, com testes verdes e sem mudança de comportamento (ver `references/refatoracao-e-mikado.md`).
 3. Implemente o **mínimo** que o teste da fatia exige. Nada além da spec.
-4. Rode a suíte local e o gate rápido: `python scripts/gate.py --quick` no Windows, ou `python3 scripts/gate.py --quick` no Linux e macOS (o interpretador vem de `python` em `harness.config.json`). Não avance com falha.
+4. Rode a suíte local e o gate rápido: `python scripts/gate.py --quick` (o gate usa o mesmo Python que o executa; o nome do comando varia por sistema, veja `docs/instalacao.md`). Não avance com falha.
 5. **Autoleitura do diff** como revisor cético (ver `references/juizo-de-staff.md`). Só depois pede revisão.
 6. Commit atômico em Conventional Commits, citando RF, RN ou CEN: `feat(pedido): rejeita cancelamento de pedido enviado (RF-001, CEN-002)`.
 7. Ao fim da fatia, rode `python .claude/skills/feature-development/scripts/dev_check.py --feature-dir docs/specs/<feature> --base <branch-base>`. Só abre PR com código 0.
@@ -99,5 +99,15 @@ Só pede revisão com `dev_check.py` sem bloqueante e com o gate rápido verde. 
 ## Não faz
 Escreve testes · define o que o sistema deve fazer · altera spec sem CR · decide arquitetura (só questiona por AR) · implementa sem feature aprovada · altera harness, CI ou gate · fecha CR · faz merge.
 
+## Recuperação de falhas
+| Sintoma | Causa provável | Ação |
+|---|---|---|
+| `dev_check.py` aponta arquivo fora do escopo | Escopo não declarado ou mudança escondida | Declare o escopo em `evidence/escopo-arquivos.txt` com aprovação, ou separe a mudança em outro PR |
+| CR ou AR aberto bloqueia o merge | Mudança de spec ou questionamento de arquitetura sem decisão | Pause a fatia afetada, aguarde a decisão do dono e registre-a no próprio CR ou AR |
+| Migração destrutiva bloqueada | DROP ou RENAME numa etapa só | Divida em expand, migrate e contract; a etapa contract exige `harness:contract-approved ADR-xxx` |
+| O gate rápido falha | Lint, tipos, unitário ou segredo | Corrija a causa; nunca edite o gate, o limite ou o teste para passar |
+| Sugestão da revisão pendente | Bloqueador ou alto sem resposta | Responda `implementada` com commit, ou `recusada` com motivo, no arquivo de sugestões |
+
 ## Retroalimentação
 Antes de executar, leia as ações abertas em que esta skill é alvo (`docs/retro/acoes/`, campo `skill_alvo`) e aplique as que se aplicam. Toda falha que esta fase deveria ter pego vira FAL com ACAO nesta skill. Cada ação implementada exige teste de regressão e entrada em `CHANGELOG.md` desta pasta. Ver `docs/guardrails/retroalimentacao.md`.
+Atrito durante o uso (instrução que falha, verificador que erra, referência desatualizada, guard que bloqueia o que não devia) é registrado com a skill `harness-feedback` (`papercut_new.py`), sem esperar virar falha.

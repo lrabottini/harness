@@ -1,0 +1,39 @@
+name: harness-selftest
+# Autoverificação do próprio harness, nos três sistemas. O harness precisa valer em Windows, macOS e Linux.
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  selftest:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    # Windows e macOS ainda não foram validados num runner real: reportam sem bloquear até alguém confirmar
+    # (docs/compatibilidade.md). Quando verdes, remova esta linha.
+    continue-on-error: ${{ matrix.os != 'ubuntu-latest' }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: GNU sed no macOS (as baterias usam sed -i do GNU)
+        if: runner.os == 'macOS'
+        run: brew install gnu-sed
+      - name: Governança, referências, linter, revisões e papercuts
+        run: |
+          python scripts/governance_check.py --root .
+          python scripts/refs_check.py --root .
+          python scripts/skill_lint.py --root .
+          python scripts/review_status.py --root .
+          python .claude/skills/harness-feedback/scripts/papercut_check.py --root .
+          python scripts/retro_check.py --root .
+      - name: Baterias de teste
+        run: python scripts/run-all-tests.py
+      - name: Gerar o plugin
+        run: python scripts/gerar-plugin.py --versao 0.0.0-ci --saida "$RUNNER_TEMP/plugin"

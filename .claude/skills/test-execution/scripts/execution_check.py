@@ -5,6 +5,10 @@ Uso:
   execution_check.py --evidence docs/specs/<feature>/evidence [--config .claude/harness.config.json]
   opções: --all | --json | --max-blocking 5
 Código de saída 1 se houver bloqueante."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, json, re, sys, xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from datetime import date
@@ -177,17 +181,7 @@ def main():
     if not nexe_p.exists() or not nexe_p.read_text(encoding="utf-8", errors="ignore").strip():
         add("bloqueante", D["qa"], "nao-executado", "Falta o registro do que não foi executado (use ‘nenhum’ se for o caso).", "Relatório sem o não executado parece completo e não é.", None, "lista com motivo, ou 'nenhum'")
 
-    # 9. segurança dinâmica
-    dast = kv(ev / "dast.md")
-    if not dast:
-        add("importante", D["seg"], "dast", "Não há relatório de segurança dinâmica (DAST ou testes de abuso executados).", "A análise estática não pega falha de execução.", None, "dast.md com altos e justificados")
-    else:
-        try:
-            altos, just = int(dast.get("altos", 0)), int(dast.get("justificados", 0))
-            if altos > just:
-                add("bloqueante", D["seg"], "dast", f"{altos} achado(s) alto(s) e {just} justificado(s). Os demais bloqueiam a entrega.", "Achado alto sem decisão é risco aceito sem dono.", None, "corrigir ou justificar com dono e prazo")
-        except ValueError:
-            add("bloqueante", D["seg"], "dast", "Os campos altos e justificados não são números.", "Relatório ilegível não serve de prova.")
+    # 9. segurança dinâmica: é do security-testing (G6). Esta skill não avalia achados de DAST, para não haver dois veredictos.
 
     # 10. bisect, quando existir
     bis = kv(ev / "bisect.md")

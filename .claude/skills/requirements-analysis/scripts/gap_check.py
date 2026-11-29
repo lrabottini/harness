@@ -7,6 +7,10 @@ Uso:
   gap_check.py ARQUIVO --json                                      # saída para automação
   gap_check.py ARQUIVO --schema docs/requirements-schema.json      # modelo próprio da empresa
 Código de saída: 1 se houver lacuna bloqueante (serve como verificação do portão G0)."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, json, re, sys, unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -37,6 +41,15 @@ def split_sections(md):
             buf.append(line)
     if cur is not None: secs[cur] = secs.get(cur, "") + "\n" + "\n".join(buf)
     return secs
+
+# Moldes EARS (Easy Approach to Requirements Syntax), em português. O RF precisa de um deles e do verbo "deve".
+EARS_RX = [re.compile(r"^(quando|enquanto|onde)\b.+\bdeve(m)?\b"),
+           re.compile(r"^se\b.+\bentao\b.+\bdeve(m)?\b"),
+           re.compile(r"^(o|a|os|as)\s+\S+.*\bdeve(m)?\b")]
+
+def ears_ok(descricao):
+    n = norm(descricao)
+    return any(rx.search(n) for rx in EARS_RX)
 
 def get_sec(secs, name):
     n = norm(name)
@@ -183,6 +196,8 @@ def build_gaps(md, schema):
         d = F.get("descricao", "")
         if prefix == "RF" and (len(re.findall(r"(?<![a-z])deve(?:m|ra)?(?![a-z])", norm(d))) > 1 or ";" in d or "alem disso" in norm(d)):
             add("importante", "PO / solicitante", f"{rid}.singular", f"{rid} parece conter mais de um requisito. Posso dividi-lo em requisitos separados, cada um com seu critério de aceite?", "Requisito composto não pode ser testado nem priorizado em partes.")
+        if prefix == "RF" and d.strip() and not empty(d) and not ears_ok(d):
+            add("importante", "PO / solicitante", f"{rid}.ears", f"A descrição de {rid} não segue um molde EARS (‘O sistema deve…’, ‘Quando…, o sistema deve…’, ‘Enquanto…, o sistema deve…’, ‘Se…, então o sistema deve…’, ‘Onde…, o sistema deve…’). Posso reescrevê-la no molde que corresponde ao gatilho?", "EARS separa gatilho de resposta e reduz a ambiguidade; é o formato que ferramentas de spec-driven development, como o Kiro, esperam, e o requisito vira critério de aceite sem reinterpretação.", None, "Quando <gatilho>, o sistema deve <resposta>")
         ca = norm(F.get("criterio_aceite", ""))
         if ca and not empty(F.get("criterio_aceite")) and not (("dado" in ca) and ("quando" in ca) and ("entao" in ca)):
             add("importante", "PO / solicitante", f"{rid}.criterio_formato", f"Reescreva o critério de aceite de {rid} em Dado/Quando/Então com valores concretos.", "O formato estruturado vira cenário de teste sem reinterpretação.", None, "Dado … Quando … Então …")
@@ -207,6 +222,18 @@ def build_gaps(md, schema):
         if norm(c.get("status", "")) not in ("resolvido", "fechado"):
             cid = c.get("id", "CONF")
             add("bloqueante", "Decisor", cid, f"Conflito {cid} sobre ‘{c.get('tema','')}’: {c.get('fonte a','?')} diz ‘{c.get('versao a','?')}’, {c.get('fonte b','?')} diz ‘{c.get('versao b','?')}’. Qual versão vale?", "Conflito de regra de negócio não pode ser resolvido pelo agente.", None, "A | B | outra: …")
+
+    # Análise de bug (spec de bug): só se a seção existir
+    bug = get_sec(secs, "Análise de bug")
+    if bug.strip():
+        for rot, nome in (("comportamento atual", "atual"), ("comportamento esperado", "esperado"), ("comportamento que deve permanecer", "que deve permanecer")):
+            m = re.search(rf"(?im)^\s*-?\s*\**{rot}\**\s*:\s*(.*)$", bug)
+            if not m or empty(m.group(1)):
+                add("bloqueante", "PO / solicitante", f"Análise de bug.{nome}", f"A análise de bug não informa o comportamento {nome}. Qual é?", "Bug sem o comportamento atual, o esperado e o que deve permanecer não tem teste de regressão nem critério de correção: corrige-se o sintoma e quebra-se outra coisa.", None, f"Comportamento {nome}: …")
+    # Escopo: uma spec por capacidade
+    n_rf = sum(1 for r in reqs if r.get("id", "").startswith("RF-"))
+    if n_rf > 25:
+        add("desejável", "PO / solicitante", "escopo", f"A demanda tem {n_rf} requisitos funcionais. Vale dividir em specs menores, uma por capacidade (ex.: ‘autenticação’ separada de ‘permissões’)?", "Spec grande demais é difícil de revisar e de aprovar por partes; o Kiro e o Spec Kit recomendam uma spec por capacidade.")
 
     # Cobertura de qualidades não funcionais
     na = norm(get_sec(secs, "Qualidades não aplicáveis"))

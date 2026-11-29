@@ -50,3 +50,11 @@ prompts, arquivos e commits** · pipe `curl | sh`.
 
 ## Evolução
 Versione o harness (tags), publique changelog, meça: % PRs com gates verdes na 1ª tentativa, bloqueios de hook por semana (sinal de treino ou de regra ruim), defeitos escapados, tempo de ciclo. Ajuste skills com base em falhas reais (skill-creator ajuda a testar descrições e gatilhos).
+
+## Instalação e sistemas suportados
+O harness é Python puro e vale em **Windows, macOS e Linux**: os hooks usam a forma exec do Claude Code (sem shell), os scripts forçam UTF-8 e os caminhos são tratados igual em qualquer sistema. Passo a passo em [`docs/instalacao.md`](docs/instalacao.md); o que foi e o que não foi verificado em [`docs/compatibilidade.md`](docs/compatibilidade.md).
+
+    python scripts/instalar-harness.py --destino /caminho/do/projeto
+    python scripts/doctor.py --projeto /caminho/do/projeto
+
+Mais: [`docs/onboarding.md`](docs/onboarding.md) (por papel), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`docs/guardrails/enforcement.md`](docs/guardrails/enforcement.md) (imposição por política), [`docs/decisoes-pendentes.md`](docs/decisoes-pendentes.md).

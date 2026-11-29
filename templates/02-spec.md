@@ -2,7 +2,7 @@
 **Versão:** · **Aprovado por (G1):** · **Data:** · **Modo:** completa | delta | mínima
 
 <!-- Sem tecnologia: a escolha é da arquitetura. Só cite tecnologia em linha com RC-xxx e origem.
-     Campos vazios viram perguntas: python3 .claude/skills/spec-writing/scripts/spec_check.py <este arquivo> -->
+     Campos vazios viram perguntas: python .claude/skills/spec-writing/scripts/spec_check.py <este arquivo> -->
 
 ## 1. Contexto e objetivo
 ## 2. Escopo e fora de escopo

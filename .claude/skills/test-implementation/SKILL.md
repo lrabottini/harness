@@ -64,7 +64,7 @@ Teste instável não é corrigido com retry. Diagnostique a causa (`references/f
 - Matriz RF → CEN → TC atualizada em `04-test-scenarios.md` com o caminho do teste.
 
 ## Verificação
-`python3 .claude/skills/test-implementation/scripts/tests_check.py --tests tests/ --cenarios docs/specs/<feature>/04-test-scenarios.md --evidence docs/specs/<feature>/evidence/red.txt`
+`python .claude/skills/test-implementation/scripts/tests_check.py --tests tests/ --cenarios docs/specs/<feature>/04-test-scenarios.md --evidence docs/specs/<feature>/evidence/red.txt`
 
 O checador confere: vínculo com CEN; cobertura de cada cenário (P1 bloqueante, demais importante); asserção presente e não trivial; skip e quarentena com ticket; sleep, relógio e aleatoriedade sem controle; captura vazia; dublês em excesso; dublê de banco em integração; dado pessoal; nível x pasta; evidência de red presente, sem erro de setup e com falha para cada CEN implementado.
 
@@ -96,5 +96,15 @@ Só pede aprovação com `tests_check.py` sem bloqueante. Os cenários P2 e P3 s
 ## Não faz
 Decide o que é caso de segurança · decide o que testar · executa a suíte, a cobertura ou a mutação · escreve código de produção além do mínimo do dev · altera cenário, spec ou arquitetura · usa retry para esconder instabilidade · copia dado de produção.
 
+## Recuperação de falhas
+| Sintoma | Causa provável | Ação |
+|---|---|---|
+| `tests_check.py` aponta teste sem vínculo com CEN | Nome ou comentário sem o identificador | Acrescente o CEN-xxx no nome ou em comentário do teste |
+| Evidência red ausente ou com erro de setup | O teste não compila ou importa módulo inexistente | Corrija o setup (import, fixture) até a falha ser de asserção e registre em `evidence/red.txt` |
+| Espera fixa (sleep) detectada | Teste dependente de tempo real | Espere por condição com tempo limite; injete o relógio quando houver data |
+| Teste desativado sem ticket | skip ou quarentena sem dono | Vincule a um ticket com prazo, ou reative o teste |
+| Dublê de banco em teste de integração | O dublê esconde dialeto e isolamento | Use a dependência real em container efêmero (`references/testes-de-integracao-e-containers.md`) |
+
 ## Retroalimentação
 Antes de executar, leia as ações abertas em que esta skill é alvo (`docs/retro/acoes/`, campo `skill_alvo`) e aplique as que se aplicam. Toda falha que esta fase deveria ter pego vira FAL com ACAO nesta skill. Cada ação implementada exige teste de regressão e entrada em `CHANGELOG.md` desta pasta. Ver `docs/guardrails/retroalimentacao.md`.
+Atrito durante o uso (instrução que falha, verificador que erra, referência desatualizada, guard que bloqueia o que não devia) é registrado com a skill `harness-feedback` (`papercut_new.py`), sem esperar virar falha.

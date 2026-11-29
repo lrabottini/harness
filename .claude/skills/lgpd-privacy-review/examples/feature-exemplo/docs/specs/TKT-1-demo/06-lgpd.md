@@ -67,7 +67,7 @@ Nenhuma decisão automatizada que afete o titular.
 | AMEA-P-002 | F-01 | Linkability | id_cliente tokenizado em logs | PRV-LOG-001 |
 
 ## Incidentes
-Procedimento: triagem pelo time de segurança; comunicação ao DPO no mesmo dia da triagem. O prazo de comunicação à ANPD segue a regulamentação vigente e é decidido pelo DPO. Registro em docs/privacidade/incidentes/.
+Procedimento: triagem pelo time de segurança; comunicação ao DPO no mesmo dia da triagem. O prazo de comunicação à ANPD segue a regulamentação vigente e é decidido pelo DPO. Tratamento e registro pela skill incident-response (docs/incidentes/).
 
 ## RIPD
 RIPD necessário: não. Nenhum gatilho presente: sem dado sensível, de menor, decisão automatizada, modelo de IA ou larga escala.

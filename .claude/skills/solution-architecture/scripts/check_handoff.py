@@ -18,6 +18,10 @@ H12 cada padrão adotado cita o QAS que o motiva
 H13 as seções obrigatórias do 03 estão presentes
 H14 cada premissa PRE-xxx tem status (confirmada | refutada | nao verificada)
 Código de saída 1 se houver falha."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import re, sys
 from pathlib import Path
 

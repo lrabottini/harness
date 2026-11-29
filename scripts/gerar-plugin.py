@@ -9,14 +9,18 @@ O que sai na pasta de saída:
   plugins/harness/.claude-plugin/plugin.json
   plugins/harness/skills/        (cópia de .claude/skills, sem exemplos de teste)
   plugins/harness/agents/        (cópia de .claude/agents)
-  plugins/harness/hooks/         (guard.py, scanner.py, guard.cmd, hooks.json)
+  plugins/harness/hooks/         (guard.py, scanner.py; sem hooks.json)
+  instalar-hooks.py, doctor.py, README.md   (na raiz)
   plugins/harness/defaults/harness.config.json
 Não copia: CLAUDE.md, docs/, scripts/, templates/, .github/, settings.json. Esses vivem no projeto."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, json, shutil, sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-GUARD_CMD = 'cmd /c "${CLAUDE_PLUGIN_ROOT}/hooks/guard.cmd"'
 
 def copia(src, dst):
     if dst.exists(): shutil.rmtree(dst)
@@ -30,6 +34,11 @@ def main():
     ap.add_argument("--saida", required=True)
     ap.add_argument("--marketplace", default="harness-lrabottini")
     a = ap.parse_args()
+    # bloqueio: servidores de ferramenta (.mcp.json) não entram em skills nem em agentes do plugin
+    proibidos = [f for base in (RAIZ / ".claude" / "skills", RAIZ / ".claude" / "agents") for f in base.rglob(".mcp.json")]
+    if proibidos:
+        sys.exit("ERRO: .mcp.json não é permitido em skills ou agentes do plugin (carrega todas as definições de ferramenta no contexto): "
+                 + ", ".join(str(f.relative_to(RAIZ)) for f in proibidos))
     out = Path(a.saida).resolve()
     git_tmp = None
     if out.exists():
@@ -47,30 +56,48 @@ def main():
 
     copia(RAIZ / ".claude" / "skills", plug / "skills")
     copia(RAIZ / ".claude" / "agents", plug / "agents")
-    for arq in ("guard.py", "scanner.py", "guard.cmd"):
+    for arq in ("guard.py", "scanner.py"):
         origem = RAIZ / ".claude" / "hooks" / arq
         if not origem.exists():
-            sys.exit(f"ERRO: {origem} não existe. guard.cmd precisa ser criado na fonte.")
+            sys.exit(f"ERRO: {origem} não existe.")
         shutil.copy2(origem, plug / "hooks" / arq)
     shutil.copy2(RAIZ / ".claude" / "harness.config.json", plug / "defaults" / "harness.config.json")
 
-    hooks = {"hooks": {
-        "UserPromptSubmit": [{"hooks": [{"type": "command", "command": GUARD_CMD}]}],
-        "PreToolUse": [{"matcher": "*", "hooks": [{"type": "command", "command": GUARD_CMD}]}]}}
-    (plug / "hooks" / "hooks.json").write_text(json.dumps(hooks, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    # Sem hooks.json: o registro do guard é feito por instalar-hooks.py, que resolve o interpretador de cada máquina
+    # (forma exec, igual em qualquer SO). Os instaladores ficam na raiz do repositório do plugin.
+    for arq in ("instalar-hooks.py", "doctor.py"):
+        shutil.copy2(RAIZ / "scripts" / arq, out / arq)
+    (out / "README.md").write_text("""# Harness (plugin do Claude Code)
+
+Skills e subagentes do harness. Para o guard (hooks), registre uma vez por máquina, em qualquer sistema operacional:
+
+    python instalar-hooks.py --escopo usuario
+    python doctor.py
+
+O instalador usa o Python que o executa, registra o guard em forma exec (sem shell) com onFailure=block e o copia para
+~/.claude/harness/ (caminho estável). Exige Claude Code 2.1.295 ou superior. Veja docs/instalacao.md no repositório da fonte.
+""", encoding="utf-8")
 
     (plug / ".claude-plugin" / "plugin.json").write_text(json.dumps({
         "name": "harness", "version": a.versao,
-        "description": "Harness de desenvolvimento: 12 skills do ciclo, subagentes de revisão e guardrails determinísticos.",
+        "description": f"Harness de desenvolvimento: {len(list((RAIZ / '.claude' / 'skills').iterdir()))} skills (ciclo completo e feedback), subagentes de revisão e guardrails determinísticos.",
         "author": {"name": "lrabottini"}}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     (out / ".claude-plugin" / "marketplace.json").write_text(json.dumps({
         "name": a.marketplace, "owner": {"name": "lrabottini"},
         "plugins": [{"name": "harness", "source": "./plugins/harness", "version": a.versao,
-                     "description": "Harness de desenvolvimento com guardrails e 12 skills do ciclo"}]},
+                     "description": f"Harness de desenvolvimento com guardrails e {len(list((RAIZ / '.claude' / 'skills').iterdir()))} skills"}]},
         indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     (out / ".gitignore").write_text("__pycache__/\n*.pyc\n", encoding="utf-8")
+    # integridade: toda skill da fonte precisa estar no plugin (evita perder skill por padrão de exclusão)
+    fonte = sorted(d.name for d in (RAIZ / ".claude" / "skills").iterdir() if d.is_dir())
+    gerado = sorted(d.name for d in (plug / "skills").iterdir() if d.is_dir())
+    if fonte != gerado:
+        sys.exit(f"ERRO: skills ausentes no plugin gerado: {sorted(set(fonte) - set(gerado))}")
+    for d in fonte:
+        if not (plug / "skills" / d / "SKILL.md").exists():
+            sys.exit(f"ERRO: {d}/SKILL.md ausente no plugin gerado")
     if git_tmp is not None:
         shutil.move(str(git_tmp), str(out / ".git"))
     n = sum(1 for p in out.rglob("*") if p.is_file())

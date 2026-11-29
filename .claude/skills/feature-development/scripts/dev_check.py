@@ -7,6 +7,10 @@ Uso (sem git, para testes e revisão de patch):
   dev_check.py --feature-dir ... --diff-file mudanca.patch --branch feat/X --commits-file commits.txt
 Opções: --all | --json | --max-blocking 5
 Código de saída 1 se houver bloqueante. A execução dos testes é da test-execution."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, json, os, re, subprocess, sys
 from collections import Counter, defaultdict
 from pathlib import Path

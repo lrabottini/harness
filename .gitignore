@@ -9,3 +9,6 @@
 secrets/
 __pycache__/
 coverage/
+
+# traces de execução dos evals (locais)
+evals/runs/*.jsonl

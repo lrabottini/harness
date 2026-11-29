@@ -15,7 +15,7 @@ Resumo operacional da Lei 13.709/2018 para quem projeta e implementa. **Não é 
 | Art. 33 | Transferência internacional: mecanismos permitidos | Operador com transferência exige mecanismo |
 | Art. 37 | Registro das operações de tratamento | Arquivo de registro referenciado e atualizado |
 | Art. 38 | Relatório de impacto (RIPD) quando a ANPD solicitar ou em alto risco | Gatilhos objetivos e RIPD concluído |
-| Art. 46 a 49 | Segurança, boas práticas e comunicação de incidente | Incidente com decisão de comunicação registrada |
+| Art. 46 a 49 | Segurança, boas práticas e comunicação de incidente | Verificado pela `incident-response` (`incident_check.py`): DPO informado e decisão de comunicação registrada |
 
 ## Regra de ouro
 Dado pessoal sem base, sem finalidade ou sem prazo não entra no sistema. A base é escolhida antes do campo, e não depois.

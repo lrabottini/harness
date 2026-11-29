@@ -8,6 +8,10 @@ Uso:
   spec_check.py ARQUIVO --requirements 01-requirements.md   # confere metas de RNF
   spec_check.py ARQUIVO --schema docs/spec-schema.json      # modelo próprio da empresa
 Código de saída 1 se houver lacuna bloqueante (verificação do portão G1)."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, json, re, sys, unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path

@@ -4,10 +4,22 @@
    gate.py --all     -> tudo (build, integration, e2e, sast, deps_audit)
 Os comandos vêm de .claude/harness.config.json > commands. Comando vazio = FALHA em --all
 (não existe "pular" gate silenciosamente)."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import json, subprocess, sys, time
 from pathlib import Path
 
-cfg = json.loads((Path(__file__).parent.parent / ".claude" / "harness.config.json").read_text())
+
+def _python(cfg):
+    """Interpretador que executa o gate (o mesmo em qualquer SO), salvo configuração explícita em harness.config.json."""
+    py = cfg.get("python") or "auto"
+    if py == "auto": py = sys.executable
+    return f'"{py}"' if " " in py and not py.startswith('"') else py
+
+
+cfg = json.loads((Path(__file__).parent.parent / ".claude" / "harness.config.json").read_text(encoding="utf-8"))
 cmds = cfg["commands"]
 QUICK = ["secrets", "lint", "typecheck", "unit"]
 ALL = ["secrets", "lint", "typecheck", "build", "unit", "integration", "e2e", "sast", "deps_audit"]
@@ -15,7 +27,7 @@ mode = "all" if "--all" in sys.argv else "quick"
 steps = ALL if mode == "all" else QUICK
 results, failed = [], False
 for name in steps:
-    c = (cmds.get(name) or "").strip().replace("{python}", cfg.get("python", "python3"))
+    c = (cmds.get(name) or "").strip().replace("{python}", _python(cfg))
     if not c:
         status = "NÃO CONFIGURADO" if mode == "all" else "pulado (não configurado)"
         if mode == "all": failed = True

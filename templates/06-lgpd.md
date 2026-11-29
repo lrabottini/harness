@@ -47,7 +47,7 @@
 |---|---|---|---|---|
 
 ## Incidentes
-<!-- Procedimento e referência a docs/privacidade/incidentes/INC-NNN.md -->
+<!-- Procedimento. O tratamento e o registro do incidente são da skill incident-response (docs/incidentes/INC-NNN.md). -->
 
 ## RIPD
 RIPD necessário: sim | não, motivo. RIPD concluído: sim | não, link.

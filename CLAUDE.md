@@ -31,7 +31,7 @@ Não pule fases. Mudança trivial (typo, config sem impacto) pode usar o fluxo r
 - Teste primeiro. Bug corrigido = teste de regressão que falhava antes.
 - Proibido: desabilitar/pular teste para passar, afrouxar asserção, baixar cobertura mínima, `catch` vazio,
   `TODO` sem ticket, código morto, regra de negócio duplicada, número/string mágica.
-- "Pronto" = `python3 scripts/gate.py --all` verde **e** evidências anexadas em `docs/specs/<feature>/evidence/`.
+- "Pronto" = `python scripts/gate.py --all` verde **e** evidências anexadas em `docs/specs/<feature>/evidence/`.
 - Nunca declare sucesso sem ter executado e lido a saída dos testes. Reporte o que NÃO foi verificado.
 
 ## Convenções
@@ -39,3 +39,6 @@ Não pule fases. Mudança trivial (typo, config sem impacto) pode usar o fluxo r
 - Artefatos por feature em `docs/specs/<ticket>-<slug>/` (templates em `templates/`).
 - Idioma da documentação: pt-BR. Código e identificadores: inglês.
 - Antes de agir em área desconhecida, leia `docs/` e o código existente; siga os padrões já adotados.
+- Se o harness atrapalhar (verificador que contradiz o exemplo, comando documentado que falha, guard que bloqueia algo legítimo), registre com a skill `harness-feedback` e siga a tarefa. Não altere o harness, o gate nem o guard para contornar.
+- **Convenção de comandos:** nos exemplos, `python` é o Python 3 da máquina. Se `python` não existir, use `python3` ou `py -3` (o nome varia por sistema); o resultado é o mesmo. Caminhos usam `/`, que funciona em todos os sistemas.
+- Se o harness parecer fora do normal (bloqueios sem motivo, hook que não dispara), rode `python scripts/doctor.py` antes de qualquer outra coisa.

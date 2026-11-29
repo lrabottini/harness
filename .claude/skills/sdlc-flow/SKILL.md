@@ -16,7 +16,7 @@ Esta skill é dona do **fluxo**: a ordem das fases, os portões, as decisões do
 | Bug | Reprodução (G0 simplificado), teste de regressão red (G4), G5, G6, G6b, G7; spec e arquitetura só se a causa for de design |
 | Refatoração sem mudança de comportamento | Testes de caracterização (G4), G5, G6, G6b; ADR se mudar estrutura |
 | Trivial (texto, config inerte) | G5, G6, G7. Se tocar dado pessoal, autenticação ou dependência, vire fluxo completo |
-| Emergencial (incidente em produção) | Correção com revisão posterior obrigatória em até um dia útil; registro de exceção |
+| Emergencial (incidente em produção) | Conduzido pela skill `incident-response`: correção com revisão posterior obrigatória em até um dia útil; registro de exceção |
 
 ## Matriz de portões
 | Portão | Fase | Skill | Verificador | Humano | Evidência |
@@ -80,8 +80,18 @@ Lead time (G0 até G7) e as quatro métricas DORA (`references/dora-metricas.md`
 ## Verificação
 `flow_check.py` sem bloqueante. Ressalvas (importante) são tratadas na fase seguinte. O checador confere: STATUS presente; evidência com veredito positivo para cada portão aprovado; aprovador humano de papel real; portões sem pular; artefato de fase posterior sem portão anterior; decisões registradas; retorno com motivo e destino; divergência resolvida; riscos com dono e prazo vigente; CR e AR fechados depois da implementação; WIP dentro do limite; fechamento completo quando entregue; lead time.
 
+## Recuperação de falhas
+| Sintoma | Causa provável | Ação |
+|---|---|---|
+| `flow_check.py` aponta portão aprovado sem evidência | Aprovação de palavra | Rode o verificador da fase, grave a saída em `evidence/` com o veredito e só então registre a aprovação |
+| Portão humano aprovado por agente | Aprovador inválido | Registre o aprovador de papel real; o agente prepara o resumo e para |
+| Portão pulado, ou artefato de fase posterior sem portão anterior | Trabalho fora de ordem | Aprove o portão anterior, ou registre exceção com motivo; remova o artefato adiantado |
+| Risco aceito vencido ou sem dono | Risco esquecido | Reavalie com o dono ou feche; defina `dono`, `prazo` e reavaliação em `riscos.md` |
+| CR ou AR aberto depois da implementação | Desvio sem decisão | Resolva com o dono do artefato antes de seguir |
+
 ## Retroalimentação
 Antes de executar, leia as ações abertas em que esta skill é alvo (`docs/retro/acoes/`, campo `skill_alvo`) e aplique as que se aplicam. Toda falha que esta fase deveria ter pego vira FAL com ACAO nesta skill. Cada ação implementada exige teste de regressão e entrada em `CHANGELOG.md` desta pasta. Ver `docs/guardrails/retroalimentacao.md`.
+Atrito durante o uso (instrução que falha, verificador que erra, referência desatualizada, guard que bloqueia o que não devia) é registrado com a skill `harness-feedback` (`papercut_new.py`), sem esperar virar falha.
 
 ## Não faz
 Decide o conteúdo de uma fase · aprova portão humano · pula portão · volta sem motivo · entrega sem fechamento · aceita risco sem dono e prazo · puxa trabalho com a etapa acima do limite · edita verificador ou gate para passar.

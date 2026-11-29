@@ -2,7 +2,7 @@
 **Solicitante:** · **Data:** · **Status:** rascunho
 
 <!-- Formato padrão: qualquer origem (código, ITSM, vídeo/voz, documento) termina aqui, do mesmo jeito.
-     Campos vazios viram perguntas: python3 .claude/skills/requirements-analysis/scripts/gap_check.py <este arquivo>
+     Campos vazios viram perguntas: python .claude/skills/requirements-analysis/scripts/gap_check.py <este arquivo>
      Nada de nome, CPF, e-mail ou telefone: use papéis e pseudônimos (cliente A). -->
 
 ## Contexto e objetivo
@@ -25,6 +25,14 @@
 **Fora:**
 **Futuro:**
 
+<!-- Para CORREÇÃO DE DEFEITO, descomente a seção abaixo e preencha os três comportamentos (estilo do spec de bug do Kiro).
+     Se a demanda não é um bug, deixe comentada: seção preenchida pela metade é bloqueante.
+## Análise de bug
+- Comportamento atual:
+- Comportamento esperado:
+- Comportamento que deve permanecer:
+-->
+
 ## Glossário
 <!-- Termo: definição. -->
 
@@ -35,7 +43,7 @@
 ### RF-001 · <título>
 - tipo: RF
 - prioridade:
-- descricao:
+- descricao:   <!-- RF em molde EARS: Quando <gatilho>, o sistema deve <resposta> -->
 - ator:
 - gatilho:
 - resultado:

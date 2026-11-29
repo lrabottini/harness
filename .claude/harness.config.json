@@ -29,7 +29,7 @@
     "invalid",
     "localhost"
   ],
-  "python": "python3",
+  "python": "auto",
   "coverage_min": 80,
   "commands": {
     "lint": "",

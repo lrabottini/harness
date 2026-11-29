@@ -14,7 +14,7 @@ Esta skill é a **única dona** de tecnologia, componentes, formato de contrato,
 4. Dado de produção, quando a lacuna exige: pelo procedimento de `references/prod-context-procedure.md`.
 
 ## Passo 1: contexto do projeto
-`python3 .claude/skills/solution-architecture/scripts/scan_stack.py <raiz> --out docs/specs/<feature>/03-stack-context.md`
+`python .claude/skills/solution-architecture/scripts/scan_stack.py <raiz> --out docs/specs/<feature>/03-stack-context.md`
 Lacunas do inventário viram perguntas ao time. Dado de produção que falta é pedido pelo formulário `templates/prod-context-form.md`, nunca colado no chat. Nenhum valor de configuração é lido.
 
 ## Passo 2: princípios e direcionadores
@@ -79,7 +79,7 @@ Você não implementa código de produção para resolver o AR, e não deixa a i
 - Testes de fitness em `tests/architecture/`
 
 ## Handoff e portão G2
-`python3 .claude/skills/solution-architecture/scripts/check_handoff.py docs/specs/<feature>/` deve sair com código 0. Os verificadores são:
+`python .claude/skills/solution-architecture/scripts/check_handoff.py docs/specs/<feature>/` deve sair com código 0. Os verificadores são:
 H1 DA decididas com ADR · H2 sem tecnologia na spec fora de RC · H3 veredito por RNF · H4 inventário presente · H5 trocar com ADR, PERF válido · H6 ajustar com dono e prazo · H7 QAS por RNF · H8 modelo de capacidade · H9 ADR com reversibilidade e revisão · H10 FF com teste · H11 riscos completos · H12 padrão com QAS · H13 seções obrigatórias.
 
 Só então pede G2. Apresente as decisões de mão única, os vereditos de trocar e ajustar, os riscos residuais e as alternativas descartadas. Pare até aprovação humana do arquiteto ou tech lead.
@@ -104,5 +104,15 @@ Só então pede G2. Apresente as decisões de mão única, os vereditos de troca
 ## Não faz
 Altera 01 ou 02 · decide regra de negócio · deixa AR sem resposta · escreve código de produção · define cenários de teste · aprova a própria troca de componente sem humano · obtém configuração de produção por conta própria.
 
+## Recuperação de falhas
+| Sintoma | Causa provável | Ação |
+|---|---|---|
+| `check_handoff.py` aponta DA decidida sem ADR (H1) | Decisão marcada como decidida, sem registro | Crie o ADR a partir de `templates/adr.md`, com reversibilidade e data de revisão |
+| `scan_stack.py` não encontra a stack | Projeto sem manifestos reconhecidos | Preencha o inventário à mão em `03-stack-context.md` e liste as lacunas como perguntas ao time |
+| Prova de performance reprovada (PERF-xxx) | Ambiente sem paridade, poucas repetições ou variação alta | Refaça com aquecimento, pelo menos 3 repetições e a duração mínima; `perf_evidence_check.py` diz o critério que falhou |
+| A stack não atende um RNF | Tentação de trocar a tecnologia | Otimize primeiro; troque só com gargalo medido, prova PERF válida, custo, migração e ADR |
+| Um AR foi aberto pela implementação | A evidência contradiz a arquitetura | Analise a evidência, decida (aceito, recusado ou com ressalva), atualize o 03 ou o ADR e registre no próprio AR |
+
 ## Retroalimentação
 Antes de executar, leia as ações abertas em que esta skill é alvo (`docs/retro/acoes/`, campo `skill_alvo`) e aplique as que se aplicam. Toda falha que esta fase deveria ter pego vira FAL com ACAO nesta skill. Cada ação implementada exige teste de regressão e entrada em `CHANGELOG.md` desta pasta. Ver `docs/guardrails/retroalimentacao.md`.
+Atrito durante o uso (instrução que falha, verificador que erra, referência desatualizada, guard que bloqueia o que não devia) é registrado com a skill `harness-feedback` (`papercut_new.py`), sem esperar virar falha.

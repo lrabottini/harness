@@ -1,0 +1,35 @@
+name: release-plugin
+# NÃO TESTADO. Gera o plugin a partir da fonte e o publica no repositório do plugin quando uma tag vX.Y.Z é criada.
+# Pré-requisitos: o segredo PLUGIN_REPO_TOKEN (token com escrita no repositório harness-plugin) em Settings > Secrets, e a
+# branch main do repositório do plugin deve aceitar o push desse token (se ela exigir PR, este workflow não consegue publicar).
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Testes
+        run: python scripts/run-all-tests.py
+      - name: Gerar o plugin
+        run: python scripts/gerar-plugin.py --versao "${GITHUB_REF_NAME#v}" --saida "$RUNNER_TEMP/plugin"
+      - name: Publicar no repositório do plugin
+        env:
+          PLUGIN_REPO_TOKEN: ${{ secrets.PLUGIN_REPO_TOKEN }}
+        run: |
+          set -e
+          git clone "https://x-access-token:${PLUGIN_REPO_TOKEN}@github.com/${GITHUB_REPOSITORY_OWNER}/harness-plugin.git" "$RUNNER_TEMP/destino"
+          find "$RUNNER_TEMP/destino" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a "$RUNNER_TEMP/plugin/." "$RUNNER_TEMP/destino/"
+          cd "$RUNNER_TEMP/destino"
+          git config user.name "harness-release"
+          git config user.email "harness-release@users.noreply.github.com"  # harness:allow-synthetic (e-mail de bot, não identifica pessoa)
+          git add -A
+          git commit -m "release: harness plugin ${GITHUB_REF_NAME#v}" || echo "sem mudanças de conteúdo"
+          git tag -a "${GITHUB_REF_NAME}" -m "harness plugin ${GITHUB_REF_NAME#v}"
+          git push origin HEAD:main
+          git push origin "${GITHUB_REF_NAME}"

@@ -30,4 +30,18 @@ check "termo vago sem valor" "sed -i 's/enviar ao cliente uma confirmação por 
 check "requisito sem origem" "sed -i '/^### RF-001/,/^### RF-002/{/- origem:/d}' \"\$F\"" "RF-001.origem"
 check "qualidade obrigatória sem tratamento" "sed -i '/^### RNF-003/,/^### RNF-004/d' \"\$F\"" "RNF.privacidade"
 check "fonte sem referência" "sed -i 's/| SRC-01 | itsm | PAG-231 |/| SRC-01 | itsm | |/' \"\$F\"" "Qual a referência da fonte SRC-01"
+# spec-driven: EARS, análise de bug e escopo
+check "RF fora de molde EARS" "sed -i 's/- descricao: Quando o cliente cancela um pedido cancelável, o sistema deve mudar o status para CANCELADO e devolver os itens ao estoque./- descricao: Cancelamento de pedido pelo cliente com devolução ao estoque./' \"\$F\"" "não segue um molde EARS"
+mk; out=$(run); echo "$out" | grep -q "\.ears" && fail "RF em EARS gerou pendência indevida" || ok "RFs em molde EARS não geram pendência"
+check "análise de bug sem o comportamento que deve permanecer" "printf '\n## Análise de bug\n- Comportamento atual: o estoque não volta após o cancelamento\n- Comportamento esperado: o estoque volta no mesmo ciclo\n' >> \"\$F\"" "comportamento que deve permanecer"
+check "análise de bug sem o comportamento atual" "printf '\n## Análise de bug\n- Comportamento esperado: o estoque volta\n- Comportamento que deve permanecer: o estorno financeiro\n' >> \"\$F\"" "comportamento atual"
+mk; printf '\n## Análise de bug\n- Comportamento atual: o estoque não volta após o cancelamento\n- Comportamento esperado: o estoque volta no mesmo ciclo\n- Comportamento que deve permanecer: o estorno financeiro continua igual\n' >> "$F"; out=$(run); echo "$out" | grep -q "Análise de bug" && fail "análise de bug completa gerou pendência" || ok "análise de bug completa não gera pendência"
+check "spec com mais de 25 RF sugere dividir" "python3 - \"\$F\" <<'PYX'
+import re, sys
+p = sys.argv[1]; t = open(p, encoding='utf-8').read()
+bloco = re.search(r'### RF-001.*?(?=\n### )', t, re.S).group(0)
+extra = ''.join('\n' + bloco.replace('RF-001', f'RF-{100+i}').replace('Cancelar pedido', f'Cancelar pedido {i}') + '\n' for i in range(25))
+t = t.replace('### RF-002', extra + '### RF-002', 1)
+open(p, 'w', encoding='utf-8').write(t)
+PYX" "dividir em specs menores"
 echo; [ "$FAILS" = "0" ] && echo "Todos os casos passaram." || { echo "$FAILS caso(s) falharam."; exit 1; }

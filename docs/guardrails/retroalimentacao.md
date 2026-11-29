@@ -38,3 +38,8 @@ A skill alvo decide a mudança na sua própria fase. Se a mudança afeta outra f
 
 ## Por que isso é necessário
 Sem retroalimentação, o harness repete os mesmos erros com roupa nova: a spec aceita o mesmo tipo de ambiguidade, o teste mantém o mesmo tipo de asserção fraca, o checador ignora o mesmo tipo de contrato. Cada falha que vira regra fica mais difícil de repetir.
+
+## Papercuts: o sinal que antecede a falha
+Nem todo atrito merece uma FAL. Instrução ambígua, verificador que contradiz o exemplo, comando documentado que falha, guard que bloqueia o que não devia: isso é um **papercut**, registrado na hora pela skill `harness-feedback` (`papercut_new.py`), em `docs/retro/papercuts/`. O número é reservado de forma atômica, então duas sessões nunca sobrescrevem uma à outra.
+
+A triagem é semanal. Três papercuts abertos na mesma skill e componente, ou um de severidade alta confirmado, são promovidos a FAL com ACAO. Papercut resolvido aponta a versão da correção. Papercut não contém segredo, dado pessoal nem conteúdo de prompt, e as métricas são por skill, nunca por pessoa.

@@ -1,0 +1,80 @@
+{
+  "versao": 1,
+  "papeis": {
+    "AppSec": "Segurança de aplicações: mapeamentos WSTG, ASVS, ATT&CK, severidade, DAST, SBOM e rotação de segredos",
+    "DPO/Jurídico": "Privacidade e LGPD: artigos, direitos do titular, base legal, art. 48, retenção",
+    "SRE": "Confiabilidade: severidade de incidente, postmortem, estabilidade, mitigação e métricas",
+    "Arquiteto": "Arquitetura: padrões, ATAM, modelo de capacidade, fitness functions, ADR",
+    "QA": "Testes: técnicas de projeto, pirâmide, oráculos, mutação, flakiness",
+    "Engenharia sênior": "Prática de engenharia: revisão de código, fluxo de entrega, refatoração, complexidade",
+    "Analista de requisitos": "Requisitos e especificação: EARS, ISO/IEC/IEEE 29148, elicitação, spec por exemplo",
+    "Documentação técnica": "Documentação: Diátaxis, docs como código, changelog, runbook"
+  },
+  "skills": {
+    "requirements-analysis": [
+      "Analista de requisitos"
+    ],
+    "spec-writing": [
+      "Analista de requisitos"
+    ],
+    "solution-architecture": [
+      "Arquiteto"
+    ],
+    "test-scenarios": [
+      "QA"
+    ],
+    "test-implementation": [
+      "QA"
+    ],
+    "feature-development": [
+      "Engenharia sênior"
+    ],
+    "test-execution": [
+      "QA"
+    ],
+    "security-testing": [
+      "AppSec"
+    ],
+    "lgpd-privacy-review": [
+      "DPO/Jurídico"
+    ],
+    "code-review": [
+      "Engenharia sênior"
+    ],
+    "product-technical-docs": [
+      "Documentação técnica"
+    ],
+    "sdlc-flow": [
+      "Engenharia sênior"
+    ],
+    "harness-feedback": [
+      "Engenharia sênior"
+    ],
+    "incident-response": [
+      "SRE"
+    ]
+  },
+  "arquivos": {
+    ".claude/skills/incident-response/references/incidente-de-privacidade-art48.md": [
+      "SRE",
+      "DPO/Jurídico"
+    ],
+    ".claude/skills/incident-response/references/incidente-de-seguranca.md": [
+      "SRE",
+      "AppSec"
+    ],
+    "docs/guardrails/lgpd-pii.md": [
+      "DPO/Jurídico"
+    ],
+    "docs/guardrails/limites-do-guard.md": [
+      "AppSec"
+    ],
+    "docs/guardrails/enforcement.md": [
+      "AppSec"
+    ],
+    "docs/guardrails/protocolo-de-medicao.md": [
+      "SRE",
+      "QA"
+    ]
+  }
+}

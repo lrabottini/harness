@@ -40,7 +40,7 @@ Esta skill é a **dona** do que o sistema promete (ver `docs/guardrails/agent-bo
 1. Para cada RF confirmado, escreva comportamento e critérios de aceite.
 2. Identifique as operações e mensagens que o comportamento exige e preencha o modelo canônico de cada uma.
 3. Identifique os pontos em que a escolha técnica muda o comportamento visível (latência, consistência, entrega, disponibilidade). Esses pontos viram `DA-xxx` com o RNF que a decisão deve atender, sem recomendar a solução.
-4. Rode `python3 .claude/skills/spec-writing/scripts/spec_check.py docs/specs/<feature>/02-spec.md --requirements docs/specs/<feature>/01-requirements.md`. Ele devolve a rodada de perguntas (até 5 bloqueantes), agrupada por destinatário (PO, arquiteto, segurança, DPO), e sai com código 1 enquanto houver bloqueante. Envie cada grupo ao destinatário, registre as respostas na spec e rode de novo. Use `--all` para ver a fila completa e `--json` para automação.
+4. Rode `python .claude/skills/spec-writing/scripts/spec_check.py docs/specs/<feature>/02-spec.md --requirements docs/specs/<feature>/01-requirements.md`. Ele devolve a rodada de perguntas (até 5 bloqueantes), agrupada por destinatário (PO, arquiteto, segurança, DPO), e sai com código 1 enquanto houver bloqueante. Envie cada grupo ao destinatário, registre as respostas na spec e rode de novo. Use `--all` para ver a fila completa e `--json` para automação.
 5. Repita até não restar questão bloqueante.
 
 ## Modos de especificação (proporcional à mudança)
@@ -75,5 +75,15 @@ Escolhe banco, protocolo, formato de contrato, componente ou estratégia de perf
 | `examples/02-spec.incomplete.md` | Para ver o checador apontar lacunas (exit 1) |
 | `examples/02-spec.complete.md` | Referência de especificação aprovável (exit 0) |
 
+## Recuperação de falhas
+| Sintoma | Causa provável | Ação |
+|---|---|---|
+| `spec_check.py` pergunta a classe de dado de um campo | Campo sem classe (pessoal, sensível, menor, financeiro, público) | Proponha a classe com a justificativa e deixe a validação para a `lgpd-privacy-review`; não deixe vazio |
+| O critério de aceite é recusado | Texto em prosa, sem Dado/Quando/Então ou sem valor concreto | Reescreva com valores (ex.: pedido P-100 com 2 itens) e rode `spec_check.py` de novo |
+| A spec cita tecnologia (banco, broker, protocolo) | Decisão de arquitetura dentro da spec | Mova para uma decisão DA-xxx ligada a um RNF, ou registre uma restrição RC-xxx com origem |
+| Termo vago ('rapidamente') é bloqueado | Falta a meta numérica | Peça o número ao dono do requisito (SLI e SLO); sem resposta, deixe a DA pendente ligada ao RNF |
+| RNF sem SLI e SLO numéricos | O número do identificador (RNF-001) não conta como meta | Escreva o percentil, o valor e a janela de medição |
+
 ## Retroalimentação
 Antes de executar, leia as ações abertas em que esta skill é alvo (`docs/retro/acoes/`, campo `skill_alvo`) e aplique as que se aplicam. Toda falha que esta fase deveria ter pego vira FAL com ACAO nesta skill. Cada ação implementada exige teste de regressão e entrada em `CHANGELOG.md` desta pasta. Ver `docs/guardrails/retroalimentacao.md`.
+Atrito durante o uso (instrução que falha, verificador que erra, referência desatualizada, guard que bloqueia o que não devia) é registrado com a skill `harness-feedback` (`papercut_new.py`), sem esperar virar falha.

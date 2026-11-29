@@ -4,6 +4,10 @@
 Lei de Little (concorrência), utilização alvo (nós), Lei de Amdahl (ganho paralelo).
 Uso: capacity_model.py --rate 200 --latency-ms 150 --cores 8 --target-util 0.7 [--serial 0.1] [--workers-per-core 1]
 Premissas são impressas. Não substitui a prova de performance (PERF-xxx)."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, math
 
 def model(rate, latency_ms, cores, target_util, serial=None, workers_per_core=1.0):

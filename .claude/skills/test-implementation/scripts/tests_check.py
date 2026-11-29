@@ -9,6 +9,10 @@ Confere o que pode ser verificado sem executar a suíte: vínculo de cada teste 
 asserção trivial, skip sem ticket, sleep fixo, relógio e aleatoriedade sem controle, dublês em excesso,
 captura vazia, dado pessoal, nível do cenário x pasta do teste, cobertura dos cenários P1 e evidência de red.
 A execução dos testes e o cálculo de cobertura são da test-execution. Código de saída 1 se houver bloqueante."""
+import sys as _sys_utf8
+for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
+    try: _s.reconfigure(encoding="utf-8", errors="replace")
+    except Exception: pass
 import argparse, json, re, sys
 from collections import Counter, defaultdict
 from pathlib import Path
