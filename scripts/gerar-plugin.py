@@ -31,7 +31,14 @@ def main():
     ap.add_argument("--marketplace", default="harness-lrabottini")
     a = ap.parse_args()
     out = Path(a.saida).resolve()
-    if out.exists(): shutil.rmtree(out)
+    git_tmp = None
+    if out.exists():
+        # preserva o .git do repositório de publicação
+        if (out / ".git").exists():
+            git_tmp = out.parent / (out.name + ".git-tmp")
+            if git_tmp.exists(): shutil.rmtree(git_tmp)
+            shutil.move(str(out / ".git"), str(git_tmp))
+        shutil.rmtree(out)
     plug = out / "plugins" / "harness"
     (out / ".claude-plugin").mkdir(parents=True)
     (plug / ".claude-plugin").mkdir(parents=True)
@@ -64,6 +71,8 @@ def main():
         indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     (out / ".gitignore").write_text("__pycache__/\n*.pyc\n", encoding="utf-8")
+    if git_tmp is not None:
+        shutil.move(str(git_tmp), str(out / ".git"))
     n = sum(1 for p in out.rglob("*") if p.is_file())
     print(f"plugin {a.versao} gerado em {out} ({n} arquivos)")
 
