@@ -20,7 +20,7 @@
 - dado: pedido P-200 de outro cliente
 - quando: o cliente chama OP-001 com P-200
 - entao: resposta PED-404
-- massa: cliente joao.silva@gmail.com e pedido P-200
+- massa: cliente joao.silva@example.com e pedido P-200
 
 ### CEN-006 · limite do identificador
 - origem: OP-001

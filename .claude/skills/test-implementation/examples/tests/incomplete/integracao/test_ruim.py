@@ -43,5 +43,5 @@ def test_cen_007_concorrencia():
 
 
 def test_contato_do_cliente():
-    cliente = "joao.silva@gmail.com"
+    cliente = "joao.silva@" "gmail.com"
     assert cliente

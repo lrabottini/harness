@@ -63,4 +63,4 @@ Cliente cancela apenas seus pedidos. Funcionário de operação cancela qualquer
 RF-001 → RN-001 → OP-001 → CEN-001
 
 ## 12. Contato
-Testes com cliente joao.silva@gmail.com, pedido P-100.
+Testes com cliente joao.silva@example.com, pedido P-100.

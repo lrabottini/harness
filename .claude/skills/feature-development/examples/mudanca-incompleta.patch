@@ -20,7 +20,7 @@ diff --git a/src/pedidos/cancelamento.py b/src/pedidos/cancelamento.py
 +        pass
 +    print(id_cliente)
 +    # TODO ajustar depois
-+    contato = "joao.silva@gmail.com"
++    contato = "joao.silva@example.com"
 +    if feature_flag.is_enabled("novo_cancelamento"):
 +        pass
      return pedido

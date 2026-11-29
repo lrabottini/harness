@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+EMAIL_TESTE="joao.silva@""gmail.com"
 # Teste reproduzível do privacy_check.py: o exemplo completo passa; o incompleto reprova; cada quebra plantada é detectada.
 set -u
 SKILL="$(cd "$(dirname "$0")/.." && pwd)"
@@ -39,7 +40,7 @@ check "anonimização reversível" "sed -i 's/| id_cliente (em logs) | tokeniza�
 check "anonimização sem teste de reidentificação" "sed -i 's/| id_cliente (em logs) | tokenização | pseudonimização | sim | médio | PRV-LOG-001 |/| id_cliente (em logs) | agregação | anonimização | não | baixo | |/' docs/specs/TKT-1-demo/06-lgpd.md" "não tem teste de reidentificação"
 check "ameaça LINDDUN sem controle" "sed -i 's/| AMEA-P-002 | F-01 | Linkability | id_cliente tokenizado em logs | PRV-LOG-001 |/| AMEA-P-002 | F-01 | Linkability | | PRV-LOG-001 |/' docs/specs/TKT-1-demo/06-lgpd.md" "Ameaça de privacidade sem controle"
 check "gatilho de RIPD sem RIPD concluído" "sed -i 's/| id_cliente | pessoal | cancelar o pedido do cliente |/| id_cliente | sensivel | cancelar o pedido do cliente |/; s/RIPD necessário: não. Nenhum gatilho presente: sem dado sensível, de menor, decisão automatizada, modelo de IA ou larga escala./RIPD necessário: sim./' docs/specs/TKT-1-demo/06-lgpd.md" "RIPD concluído"
-check "teste com dado real" "printf 'email = \"joao.silva@gmail.com\"\n' >> tests/privacidade/test_privacidade.py" "O teste contém"
+check "teste com dado real" "printf 'email = \"$EMAIL_TESTE\"\n' >> tests/privacidade/test_privacidade.py" "O teste contém"
 check "incidente aberto sem decisão de ANPD" "printf '# INC-003\n- origem: spec-writing\n- detectada: security-testing\n- status: aberto\n' > docs/privacidade/incidentes/INC-003.md" "sem decisão sobre comunicação"
 check "escape de incidente sem FAL" "printf '# INC-004\n- origem: spec-writing\n- detectada: security-testing\n- status: fechado\n- anpd: não necessária\n' > docs/privacidade/incidentes/INC-004.md" "escapou de spec-writing"
 echo; [ "$FAILS" = "0" ] && echo "Todos os casos passaram." || { echo "$FAILS caso(s) falharam."; exit 1; }

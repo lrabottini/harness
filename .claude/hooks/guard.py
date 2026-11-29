@@ -10,8 +10,21 @@ from scanner import scan_text, fmt, CFG
 PROJECT = Path(os.environ.get("CLAUDE_PROJECT_DIR", os.getcwd())).resolve()
 ADMIN = os.environ.get("HARNESS_ADMIN") == "1"
 
+LOG = Path(os.environ.get("TEMP") or os.environ.get("TMPDIR") or "/tmp") / "harness-hook.log"
+
+def registrar(evento, decisao, motivo=""):
+    """Log sem conteúdo do usuário: só evento, decisão e motivo, para diagnóstico."""
+    try:
+        import datetime
+        with open(LOG, "a", encoding="utf-8") as f:
+            f.write(f"{datetime.datetime.now().isoformat(timespec='seconds')} {evento} {decisao} {motivo}\n")
+    except Exception:
+        pass
+
 def block(msg):
-    print(f"[HARNESS · BLOQUEADO] {msg}", file=sys.stderr)
+    registrar("PreToolUse/UserPromptSubmit", "BLOQUEADO", msg[:80])
+    sys.stderr.buffer.write(f"[HARNESS · BLOQUEADO] {msg}\n".encode("utf-8"))
+    sys.stderr.flush()
     sys.exit(2)
 
 def inside(p):
@@ -120,17 +133,38 @@ def check_bash(cmd):
         f = [x for x in scan_text(txt) if x[0] == "high"]
         if f: block("Commit bloqueado: segredo/PII no diff staged:\n" + fmt(f))
 
+KNOWN_OK = {"TodoWrite", "WebSearch", "WebFetch", "Task", "ExitPlanMode", "AskUserQuestion"}
+
 def main():
-    try: data = json.load(sys.stdin)
-    except Exception: sys.exit(0)
+    try:
+        raw = sys.stdin.buffer.read().decode("utf-8", errors="replace")
+        data = json.loads(raw) if raw.strip() else None
+    except Exception:
+        data = None
+    if not isinstance(data, dict):
+        block("entrada do hook ilegível; ação bloqueada por segurança (falha fechada).")
+    registrar("chamada", "recebida", f"{data.get('hook_event_name', '?')} {data.get('tool_name', '-')}")
     ev, tool, tin = data.get("hook_event_name"), data.get("tool_name", ""), data.get("tool_input", {}) or {}
     if ev == "UserPromptSubmit": return check_prompt(data)
-    if tool == "Bash": return check_bash(tin.get("command", ""))
+    if tool in ("Bash", "PowerShell"): return check_bash(tin.get("command", ""))
     if tool in ("Read", "Glob", "Grep"):
         return check_path(tin.get("file_path") or tin.get("path"), tool, False)
     if tool in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
         check_path(tin.get("file_path") or tin.get("notebook_path"), tool, True)
         return check_content(tin, tool)
+    if tool not in KNOWN_OK:
+        # ferramenta desconhecida: liberada, mas registrada para revisão
+        registrar("ferramenta-nao-analisada", "LIBERADA", tool or "(sem nome)")
+
+def _entrada():
+    try:
+        main()
+    except SystemExit:
+        raise
+    except BaseException as e:
+        registrar("erro", "BLOQUEADO", type(e).__name__)
+        sys.stderr.buffer.write(f"[HARNESS · BLOQUEADO] erro interno no hook ({type(e).__name__}); ação bloqueada por segurança.\n".encode("utf-8"))
+        sys.exit(2)
 
 if __name__ == "__main__":
-    main()
+    _entrada()
