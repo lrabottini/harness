@@ -51,8 +51,6 @@
       "Read(~/.kube/**)",
       "Edit(./.env*)",
       "Write(./.env*)",
-      "Edit(./.claude/**)",
-      "Write(./.claude/**)",
       "Edit(./CLAUDE.md)",
       "Write(./CLAUDE.md)",
       "Bash(sudo:*)",
@@ -70,7 +68,9 @@
       "Bash(kubectl apply:*)",
       "Bash(docker push:*)",
       "Bash(helm upgrade:*)",
-      "Bash(helm install:*)"
+      "Bash(helm install:*)",
+      "Edit(./.claude/**)",
+      "Write(./.claude/**)"
     ]
   }
 }
