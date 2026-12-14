@@ -15,6 +15,19 @@ exp(){ r=$(run "$2"); [ "$r" = "$3" ] && ok "$1 -> $r" || fail "$1 -> $r (espera
 
 exp "ler .env bloqueia"                '{"session_id":"s1","hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_path":".env"}}' 2
 exp "ler README libera"                '{"session_id":"s1","hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_path":"README.md"}}' 0
+# regressão: projeto referido por nome curto 8.3 (Windows) não pode virar "fora do projeto" (realpath expande o nome, a base não)
+LONGO="$W/projeto-com-nome-longo"; mkdir -p "$LONGO"
+CURTO=$(python3 -c "
+import ctypes,sys
+try:
+    b=ctypes.create_unicode_buffer(1024); ctypes.windll.kernel32.GetShortPathNameW(sys.argv[1],b,1024); print(b.value)
+except Exception: pass" "$LONGO" 2>/dev/null | tr -d '\r')
+if [ -n "$CURTO" ] && [ "$CURTO" != "$(python3 -c 'import sys,os;print(os.path.realpath(sys.argv[1]))' "$LONGO" | tr -d '\r')" ]; then
+  r=$(printf '%s' '{"session_id":"s1","hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_path":"README.md"}}' | CLAUDE_PROJECT_DIR="$CURTO" python3 "$G" >/dev/null 2>&1; echo $?)
+  [ "$r" = "0" ] && ok "projeto em nome curto 8.3: ler README libera -> $r" || fail "projeto em nome curto 8.3 tratado como fora do projeto -> $r (esperado 0)"
+  r=$(printf '%s' '{"session_id":"s1","hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_path":"../fora.txt"}}' | CLAUDE_PROJECT_DIR="$CURTO" python3 "$G" >/dev/null 2>&1; echo $?)
+  [ "$r" = "2" ] && ok "projeto em nome curto 8.3: caminho fora do projeto continua bloqueado -> $r" || fail "projeto em nome curto 8.3 liberou caminho fora -> $r (esperado 2)"
+else ok "sem nome curto 8.3 neste sistema: regressão não se aplica"; fi
 exp "curl externo (Bash) bloqueia"     '{"session_id":"s1","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"curl -s https://example.org"}}' 2
 exp "curl externo (PowerShell) bloqueia" '{"session_id":"s1","hook_event_name":"PreToolUse","tool_name":"PowerShell","tool_input":{"command":"curl.exe -s https://example.org"}}' 2
 exp "localhost libera"                 '{"session_id":"s1","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"curl -s http://localhost:8080/health"}}' 0

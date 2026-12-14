@@ -14,7 +14,7 @@ $PY "$IG" --repo "$R" >/dev/null 2>&1; c=$?
 [ $c -eq 0 ] && [ -f "$R/.git/hooks/pre-commit" ] && [ -f "$R/.git/hooks/pre-push" ] && ok "instala pre-commit e pre-push" || fail "instalação falhou (exit $c)"
 grep -q "gerado por scripts/instalar-git-hooks.py" "$R/.git/hooks/pre-commit" && head -1 "$R/.git/hooks/pre-commit" | grep -q '^#!/bin/sh' && ok "script sh com a marca do harness" || fail "marca ou shebang ausentes"
 [ -x "$R/.git/hooks/pre-commit" ] && ok "hook executável" || fail "hook sem permissão de execução"
-grep -q "$(dirname $($PY -c 'import sys;print(sys.executable)'))" "$R/.git/hooks/pre-commit" && ok "usa o caminho absoluto do interpretador que instalou" || fail "interpretador não é absoluto"
+grep -qF "$($PY -c 'import sys,os;print(os.path.dirname(sys.executable).replace(chr(92),"/"))' | tr -d '\r')" "$R/.git/hooks/pre-commit" && ok "usa o caminho absoluto do interpretador que instalou" || fail "interpretador não é absoluto"
 ! grep -q $'\r' "$R/.git/hooks/pre-commit" && ok "hook sem CRLF (o sh do git exige LF)" || fail "hook com CRLF"
 ( cd "$R" && echo "x = 1" > a.py && git add a.py && git commit -q -m "ok" ) >/dev/null 2>&1; [ $? -eq 0 ] && ok "commit limpo passa pelo hook" || fail "commit limpo foi bloqueado"
 CHAVE="AKIA""QWERTY123456ABCD"
