@@ -29,7 +29,7 @@ out=$(chk); c=$?; [ $c -eq 0 ] && ok "papercut criado pelo script passa no verif
 # concorrência: 8 criações simultâneas, nenhuma sobrescreve outra
 rm -rf "$W/c"; mkdir -p "$W/c"
 for i in 1 2 3 4 5 6 7 8; do ( novo "$W/c" "concorrente-$i" >/dev/null ) & done; wait
-n=$(ls "$W/c/docs/retro/papercuts" | wc -l); u=$(grep -h '^# PC-' "$W/c/docs/retro/papercuts"/*.md | sed 's/.*· //' | sort -u | wc -l)
+n=$(ls "$W/c/docs/retro/papercuts" | wc -l | tr -d ' '); u=$(grep -h '^# PC-' "$W/c/docs/retro/papercuts"/*.md | sed 's/.*· //' | sort -u | wc -l | tr -d ' ')  # tr: o wc do macOS preenche com espaços
 [ "$n" = "8" ] && [ "$u" = "8" ] && ok "8 criações simultâneas: 8 arquivos, 8 conteúdos distintos" || fail "colisão de papercuts ($n arquivos, $u títulos distintos)"
 
 # recusa de segredo e PII, sem repetir o valor
