@@ -18,8 +18,15 @@ RAIZ = Path(__file__).resolve().parent.parent
 
 def achar_bash():
     if os.name == "nt":
-        for c in (r"C:\Program Files\Git\bin\bash.exe", r"C:\Program Files (x86)\Git\bin\bash.exe", str(Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Git" / "bin" / "bash.exe")):
-            if Path(c).exists(): return c
+        # locais do Git for Windows derivados das variáveis do sistema (o instalador respeita a pasta escolhida);
+        # sem a variável, vale o local padrão. Assim um teste consegue isolar todos os locais.
+        pf = os.environ.get("ProgramFiles", r"C:\Program Files")
+        pf86 = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+        local = os.environ.get("LOCALAPPDATA")
+        candidatos = [Path(pf) / "Git" / "bin" / "bash.exe", Path(pf86) / "Git" / "bin" / "bash.exe"]
+        if local: candidatos.append(Path(local) / "Programs" / "Git" / "bin" / "bash.exe")
+        for c in candidatos:
+            if c.exists(): return str(c)
         # o bash.exe de System32 é o do WSL, outro ambiente: não serve
         w = shutil.which("bash")
         if w and "system32" not in w.lower(): return w
@@ -71,7 +78,10 @@ def main():
         saida = (p.stdout or "") + (p.stderr or "")
         passou = p.returncode == 0 and "Todos os casos passaram" in saida
         casos = len(re.findall(r"(?m)^OK\b", saida))
-        res.append({"bateria": t.name, "ok": passou, "casos": casos, "segundos": round(time.time() - t0, 1), "falhas": [l for l in saida.splitlines() if l.startswith("FALHA")][:3]})
+        falhas = [l for l in saida.splitlines() if l.startswith("FALHA")][:3]
+        if not passou and not falhas:  # bateria que encerrou sem linha FALHA (erro de shell, exit inesperado): mostra o fim da saída
+            falhas = [f"(sem linha FALHA; exit {p.returncode}; fim da saída)"] + [l[:160] for l in saida.splitlines() if l.strip()][-5:]
+        res.append({"bateria": t.name, "ok": passou, "casos": casos, "segundos": round(time.time() - t0, 1), "falhas": falhas})
         if not passou:
             falhou = True
             if a.falha_rapida: break
