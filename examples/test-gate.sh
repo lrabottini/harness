@@ -39,4 +39,15 @@ cfg "unit=n/a: não há testes unitários neste projeto"; run --quick; expect "u
 cfg "build=n/a: repositório só tem scripts, não há o que compilar" "lint={python} -c \"import sys; sys.exit(3)\""; run --all
 expect "n/a não esconde falha de outro passo" 1 "FALHOU (exit 3)"
 cfg "build=n/a: repositório só tem scripts, não há o que compilar"; run --quick; expect "n/a em --quick: exit 0" 0 ""
+# configuração própria: --config, HARNESS_GATE_CONFIG e a precedência (a opção ganha da variável)
+cfg "lint=n/a: configuração padrão, não deve ser usada nos casos abaixo"
+cp "$R/.claude/harness.config.json" "$R/padrao.json"
+cfg "lint={python} -c \"import sys; sys.exit(4)\""; cp "$R/.claude/harness.config.json" "$R/falha-lint.json"; cp "$R/padrao.json" "$R/.claude/harness.config.json"
+run --all --config falha-lint.json; expect "--config relativo à raiz do repositório" 1 "FALHOU (exit 4)"
+run --all --config "$R/falha-lint.json"; expect "--config com caminho absoluto" 1 "FALHOU (exit 4)"
+c=0; out=$(HARNESS_GATE_CONFIG=falha-lint.json $PY "$R/scripts/gate.py" --all 2>&1) || c=$?; expect "HARNESS_GATE_CONFIG usa o arquivo indicado" 1 "FALHOU (exit 4)"
+c=0; out=$(HARNESS_GATE_CONFIG=falha-lint.json $PY "$R/scripts/gate.py" --all --config padrao.json 2>&1) || c=$?; expect "a opção --config ganha da variável" 0 "N/A"
+c=0; out=$(HARNESS_GATE_CONFIG= $PY "$R/scripts/gate.py" --all 2>&1) || c=$?; expect "variável vazia vale como ausente (usa o padrão)" 0 "N/A"
+run --all --config nao-existe.json; expect "--config com arquivo inexistente: exit 2" 2 "arquivo de configuração não encontrado"
+run --all --config; expect "--config sem caminho: exit 2" 2 "exige o caminho"
 echo; [ "$FAILS" = "0" ] && echo "Todos os casos passaram." || { echo "$FAILS caso(s) falharam."; exit 1; }

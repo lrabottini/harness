@@ -1,6 +1,7 @@
 # CHANGELOG do harness
 
 ## Não lançado
+- `gate.py`: nova opção `--config <arquivo>` (e variável `HARNESS_GATE_CONFIG`) para usar uma configuração de gates diferente da padrão; a opção ganha da variável, caminho relativo conta a partir da raiz e arquivo inexistente é erro (exit 2). O repositório do harness passa a ter `.github/harness-gates.config.json`, que o `harness-gates` usa quando o arquivo existe: lint (`skill_lint` e `refs_check`), build (`compileall`), unit (`run-all-tests`) e secrets rodam de verdade, e os demais passos são `n/a` com justificativa. O arquivo não é copiado para os projetos que instalam o harness. +7 casos em `examples/test-gate.sh` (5 falhavam antes).
 - `gate.py`: passo que não se aplica ao projeto pode ser declarado `n/a: <justificativa>` em `commands`, em vez de comando. A dispensa aparece no resumo com o motivo, exige justificativa (mínimo de 10 caracteres) e não vale para `secrets` nem `unit`. Comando vazio continua reprovando em `--all`. Nova bateria `examples/test-gate.sh` (14 casos; 9 falhavam antes). A configuração distribuída (`harness.config.json`) não foi alterada: cada projeto declara os seus `n/a`.
 
 ## 2.4.0 (2026-11-29): agnóstico a sistema operacional, governança e revisões

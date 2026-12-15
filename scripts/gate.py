@@ -4,13 +4,14 @@
    gate.py --all     -> tudo (build, integration, e2e, sast, deps_audit)
 Os comandos vêm de .claude/harness.config.json > commands. Comando vazio = FALHA em --all
 (não existe "pular" gate silenciosamente).
+Configuração própria de um repositório (por exemplo o do harness): --config <arquivo> ou HARNESS_GATE_CONFIG.
 Passo que não se aplica ao projeto: "n/a: <justificativa>" no lugar do comando. Fica visível no resumo, exige
 justificativa e não vale para secrets nem unit."""
 import sys as _sys_utf8
 for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
     try: _s.reconfigure(encoding="utf-8", errors="replace")
     except Exception: pass
-import json, re, subprocess, sys, time
+import json, os, re, subprocess, sys, time
 from pathlib import Path
 
 
@@ -21,7 +22,26 @@ def _python(cfg):
     return f'"{py}"' if " " in py and not py.startswith('"') else py
 
 
-cfg = json.loads((Path(__file__).parent.parent / ".claude" / "harness.config.json").read_text(encoding="utf-8"))
+REPO = Path(__file__).parent.parent
+
+
+def _config_file():
+    """Configuração dos passos: --config <arquivo>, ou HARNESS_GATE_CONFIG, ou .claude/harness.config.json.
+    Caminho relativo conta a partir da raiz do repositório. Variável vazia vale como ausente."""
+    if "--config" in sys.argv:
+        i = sys.argv.index("--config")
+        if i + 1 >= len(sys.argv): print("ERRO: --config exige o caminho do arquivo."); sys.exit(2)
+        escolhido = sys.argv[i + 1]
+    else:
+        escolhido = os.environ.get("HARNESS_GATE_CONFIG") or ""
+    if not escolhido: return REPO / ".claude" / "harness.config.json"
+    f = Path(escolhido)
+    f = f if f.is_absolute() else REPO / f
+    if not f.is_file(): print(f"ERRO: arquivo de configuração não encontrado: {f}"); sys.exit(2)
+    return f
+
+
+cfg = json.loads(_config_file().read_text(encoding="utf-8"))
 cmds = cfg["commands"]
 QUICK = ["secrets", "lint", "typecheck", "unit"]
 ALL = ["secrets", "lint", "typecheck", "build", "unit", "integration", "e2e", "sast", "deps_audit"]

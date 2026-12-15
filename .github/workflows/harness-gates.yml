@@ -14,6 +14,10 @@ jobs:
         with: { python-version: "3.12" }
       # TODO(equipe): setup da stack (node/java/dotnet...) aqui
       - name: Gate completo (lint, tipos, build, unit, integration, e2e, SAST, deps, segredos/PII)
+        # Se o repositório tem .github/harness-gates.config.json (caso do próprio harness), os gates usam esse arquivo;
+        # nos demais projetos o arquivo não existe e vale .claude/harness.config.json.
+        env:
+          HARNESS_GATE_CONFIG: ${{ hashFiles('.github/harness-gates.config.json') != '' && '.github/harness-gates.config.json' || '' }}
         run: python scripts/gate.py --all
       - name: Rastreabilidade (specs completas para a mudança)
         run: python scripts/check-traceability.py
