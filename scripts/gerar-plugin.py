@@ -17,8 +17,11 @@ import sys as _sys_utf8
 for _s in (_sys_utf8.stdout, _sys_utf8.stderr):  # saída em UTF-8 em qualquer SO (o console do Windows usa cp1252 por padrão)
     try: _s.reconfigure(encoding="utf-8", errors="replace")
     except Exception: pass
-import argparse, json, shutil, sys
+import argparse, json, re, shutil, sys
 from pathlib import Path
+
+# SemVer 2.0.0 (com pré-release e metadados opcionais): impede publicar um placeholder como "X.Y.Z" ou "latest"
+SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$")
 
 RAIZ = Path(__file__).resolve().parent.parent
 
@@ -33,7 +36,10 @@ def main():
     ap.add_argument("--versao", required=True)
     ap.add_argument("--saida", required=True)
     ap.add_argument("--marketplace", default="harness-lrabottini")
+    ap.add_argument("--repositorio", default="lrabottini/harness-plugin", help="dono/repositório do marketplace, usado na linha de instalação do README")
     a = ap.parse_args()
+    if not SEMVER.match(a.versao):
+        sys.exit(f"ERRO: --versao '{a.versao}' não é uma versão SemVer (exemplos: 2.4.0, 2.5.0-rc.1). Nada foi gerado.")
     # bloqueio: servidores de ferramenta (.mcp.json) não entram em skills nem em agentes do plugin
     proibidos = [f for base in (RAIZ / ".claude" / "skills", RAIZ / ".claude" / "agents") for f in base.rglob(".mcp.json")]
     if proibidos:
@@ -69,14 +75,20 @@ def main():
         shutil.copy2(RAIZ / "scripts" / arq, out / arq)
     (out / "README.md").write_text("""# Harness (plugin do Claude Code)
 
-Skills e subagentes do harness. Para o guard (hooks), registre uma vez por máquina, em qualquer sistema operacional:
+Skills e subagentes do harness.
+
+Instalação do plugin (Claude Code 2.1.275 ou superior):
+
+    /plugin install harness --marketplace {repo}
+
+Para o guard (hooks), registre uma vez por máquina, em qualquer sistema operacional:
 
     python instalar-hooks.py --escopo usuario
     python doctor.py
 
 O instalador usa o Python que o executa, registra o guard em forma exec (sem shell) com onFailure=block e o copia para
 ~/.claude/harness/ (caminho estável). Exige Claude Code 2.1.295 ou superior. Veja docs/instalacao.md no repositório da fonte.
-""", encoding="utf-8")
+""".replace("{repo}", a.repositorio), encoding="utf-8")
 
     (plug / ".claude-plugin" / "plugin.json").write_text(json.dumps({
         "name": "harness", "version": a.versao,
@@ -85,6 +97,7 @@ O instalador usa o Python que o executa, registra o guard em forma exec (sem she
 
     (out / ".claude-plugin" / "marketplace.json").write_text(json.dumps({
         "name": a.marketplace, "owner": {"name": "lrabottini"},
+        "description": "Marketplace do harness de desenvolvimento: skills, subagentes de revisão e guardrails para o Claude Code.",
         "plugins": [{"name": "harness", "source": "./plugins/harness", "version": a.versao,
                      "description": f"Harness de desenvolvimento com guardrails e {len(list((RAIZ / '.claude' / 'skills').iterdir()))} skills"}]},
         indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

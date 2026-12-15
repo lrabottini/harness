@@ -17,14 +17,14 @@ Para quem mantém o harness (`lrabottini/harness`). Os comandos valem em Windows
 Abra o PR e faça o merge depois da revisão (`CODEOWNERS`).
 
 ## Publicação do plugin (cada release)
-Depois do merge, na `main` atualizada:
+Depois do merge, na `main` atualizada. Os exemplos usam a versão `2.4.0`: **troque pela versão do seu release** (SemVer, sem o `v`; a tag leva o `v`). O gerador recusa qualquer valor que não seja SemVer, para que um placeholder nunca vire a versão publicada.
 
-    python scripts/gerar-plugin.py --versao X.Y.Z --saida ../harness-plugin
+    python scripts/gerar-plugin.py --versao 2.4.0 --saida ../harness-plugin
     cd ../harness-plugin
     git status
-    git add -A && git commit -m "release: harness plugin X.Y.Z"
-    git tag -a vX.Y.Z -m "harness plugin X.Y.Z"
-    git push origin main && git push origin vX.Y.Z
+    git add -A && git commit -m "release: harness plugin 2.4.0"
+    git tag -a v2.4.0 -m "harness plugin 2.4.0"
+    git push origin main && git push origin v2.4.0
 
 O gerador preserva o `.git` da pasta de saída e recusa `.mcp.json` e skill perdida. Antes do `git push`, confira com `git status` que só mudaram arquivos do plugin; se o push for recusado, pare e não force.
 
