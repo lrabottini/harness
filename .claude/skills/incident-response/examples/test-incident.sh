@@ -23,7 +23,7 @@ novo(){ python3 "$NEW" --root "$1" --titulo "${2:-falha}" --severidade SEV3 --cl
 mk; novo "$R" primeiro >/dev/null; [ -f "$R/docs/incidentes/INC-004.md" ] && ok "número sequencial a partir do maior existente" || fail "numeração incorreta"
 out=$(chk); [ $? -eq 0 ] && ok "incidente aberto criado pelo script passa no verificador" || { fail "criado reprovado"; echo "$out" | head -4; }
 rm -rf "$W/c"; mkdir -p "$W/c"; for i in 1 2 3 4 5 6 7 8; do ( novo "$W/c" "concorrente-$i" >/dev/null ) & done; wait
-n=$(ls "$W/c/docs/incidentes" | wc -l); u=$(grep -h '^# INC-' "$W/c/docs/incidentes"/*.md | sed 's/.*· //' | sort -u | wc -l)
+n=$(ls "$W/c/docs/incidentes" | wc -l | tr -d ' '); u=$(grep -h '^# INC-' "$W/c/docs/incidentes"/*.md | sed 's/.*· //' | sort -u | wc -l | tr -d ' ')  # tr: o wc do macOS preenche com espaços
 [ "$n" = "8" ] && [ "$u" = "8" ] && ok "8 incidentes simultâneos: 8 arquivos distintos" || fail "colisão de incidentes ($n arquivos, $u títulos)"
 CHAVE="AKIA""QWERTY123456ABCD"; EMAIL="joao.silva@""gmail.com"
 out=$(python3 "$NEW" --root "$W/s" --titulo "vazou $CHAVE" --severidade SEV2 --classe seguranca --servico x --comandante y --impacto "ok ok ok" --dados-pessoais nao --inicio 2026-12-05T10:00 --detectada-por equipe 2>&1); c=$?
