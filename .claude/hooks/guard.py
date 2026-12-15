@@ -24,7 +24,8 @@ def proj_rel(p):
         full = s if (ntpath.isabs(s) or _win_like(s)) else ntpath.join(PROJECT_STR, s)
         if os.name == "nt":
             full = os.path.realpath(full)
-        base = ntpath.normpath(PROJECT_STR).rstrip("\\")
+        # realpath expande nomes curtos 8.3 e junctions: a base precisa passar pela mesma normalização do candidato
+        base = ntpath.normpath(os.path.realpath(PROJECT_STR) if os.name == "nt" else PROJECT_STR).rstrip("\\")
         cand = ntpath.normpath(full)
         if cand.lower() == base.lower(): return ""
         if cand.lower().startswith(base.lower() + "\\"): return cand[len(base) + 1:].replace("\\", "/")

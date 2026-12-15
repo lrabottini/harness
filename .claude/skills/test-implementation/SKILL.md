@@ -33,14 +33,14 @@ Quando a feature tem `evidence/seguranca/catalogo.md`, cada caso SEC-xxx com pri
 - **Dados sintéticos:** nenhum dado real. CPF e CNPJ inválidos ou com `harness:allow-synthetic`; e-mail só em domínio de teste.
 - **Isolamento:** cada teste cria e limpa seus dados; nenhum depende da ordem.
 - **Nível na pasta:** o teste fica na pasta do nível do CEN. Unitário não depende de infraestrutura; e2e fica em `tests/e2e`.
-- **Dublês por fronteira:** dublê na fronteira externa e no unitário; banco real em container no integração (`references/dublês-por-fronteira.md`). Mais de três dublês no mesmo teste pede revisão.
+- **Dublês por fronteira:** dublê na fronteira externa e no unitário; banco real em container no integração (`references/dubles-por-fronteira.md`). Mais de três dublês no mesmo teste pede revisão.
 - Nomes que descrevem regra e resultado. Um comportamento por teste.
 
 ## O que implementar por nível
 | Nível | Como implementar | Referência |
 |---|---|---|
-| Unitário | Regra pura, dublês só na fronteira, fakes para repositórios | `dublês-por-fronteira.md` |
-| Integração | Container efêmero (Testcontainers), schema migrado, dados próprios | `dublês-por-fronteira.md` |
+| Unitário | Regra pura, dublês só na fronteira, fakes para repositórios | `dubles-por-fronteira.md` |
+| Integração | Container efêmero (Testcontainers), schema migrado, dados próprios | `dubles-por-fronteira.md` |
 | Contrato | Expectativa do consumidor, verificação no provedor | `contratos-e-propriedades.md` |
 | Propriedade | Gerador com seed, contraexemplo vira teste de regressão | `contratos-e-propriedades.md` |
 | E2e | Page objects ou Screenplay, seletores por papel e `data-testid`, traces sem PII | `organizacao-do-codigo-de-teste.md` |
@@ -78,7 +78,7 @@ Só pede aprovação com `tests_check.py` sem bloqueante. Os cenários P2 e P3 s
 |---|---|
 | `schema/test-impl-rules.json` | Limites e destinatários do checador |
 | `references/ciclo-red-green.md` | Ciclo, red válido e inválido, teste que nasce verde |
-| `references/dublês-por-fronteira.md` | Tipos de dublê e regra por nível |
+| `references/dubles-por-fronteira.md` | Tipos de dublê e regra por nível |
 | `references/organizacao-do-codigo-de-teste.md` | Pastas, nomes, AAA, builders, page objects |
 | `references/flakiness-e-smells.md` | Causas de instabilidade, quarentena e smells |
 | `references/legado-caracterizacao.md` | Testes de caracterização antes de mudar legado |

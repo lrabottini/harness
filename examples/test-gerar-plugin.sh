@@ -16,6 +16,17 @@ n_fonte=$(ls "$W/r/.claude/skills" | wc -l); n_plug=$(ls "$W/out/plugins/harness
 [ -z "$(find "$W/out/plugins/harness/skills" -name 'test-*.sh' -o -name 'examples' -type d | head -1)" ] && ok "exemplos e testes fora do plugin" || fail "exemplos ou testes foram para o plugin"
 grep -q '"version": "9.9.9"' "$W/out/plugins/harness/.claude-plugin/plugin.json" && ok "versão gravada no plugin" || fail "versão ausente"
 
+# versão precisa ser SemVer: um placeholder (X.Y.Z) já foi publicado como versão do plugin (PC-016)
+for v in X.Y.Z latest 2.4 v2.4.0 01.2.3 ""; do
+  rm -rf "$W/outv"; python3 "$W/r/scripts/gerar-plugin.py" --versao "$v" --saida "$W/outv" >/dev/null 2>&1; c=$?
+  [ $c -ne 0 ] && [ ! -d "$W/outv" ] && ok "versão inválida '$v' recusada, nada gerado" || fail "versão inválida '$v' aceita (exit $c)"
+done
+for v in 2.4.0 0.0.0-ci 2.5.0-rc.1 1.0.0+build.5; do
+  rm -rf "$W/outv"; python3 "$W/r/scripts/gerar-plugin.py" --versao "$v" --saida "$W/outv" >/dev/null 2>&1 && ok "versão SemVer '$v' aceita" || fail "versão SemVer '$v' recusada"
+done
+grep -q '"description": "Marketplace' "$W/out/.claude-plugin/marketplace.json" && ok "marketplace com descrição" || fail "marketplace sem descrição"
+grep -q "/plugin install harness --marketplace lrabottini/harness-plugin" "$W/out/README.md" && ok "README com a linha de instalação do plugin" || fail "README sem a linha de instalação"
+
 # hooks: sem hooks.json; guard e instaladores presentes; o instalador funciona a partir do plugin gerado
 [ ! -f "$W/out/plugins/harness/hooks/hooks.json" ] && ok "plugin sem hooks.json (o registro é por instalar-hooks.py)" || fail "hooks.json ainda no plugin"
 [ -f "$W/out/plugins/harness/hooks/guard.py" ] && [ -f "$W/out/plugins/harness/hooks/scanner.py" ] && [ ! -f "$W/out/plugins/harness/hooks/guard.cmd" ] && ok "guard e scanner no plugin, sem wrapper de SO" || fail "arquivos de hook incorretos"

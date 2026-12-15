@@ -32,6 +32,6 @@ out=$(rs --registrar "arquivo-que-nao-existe.md" --papel AppSec --revisor x); [ 
 out=$(rs --registrar "$F" --papel AppSec); [ $? -eq 2 ] && ok "--registrar sem --revisor é recusado" || fail "registro sem revisor aceito"
 rs --minimo 90 >/dev/null; [ $? -eq 1 ] && ok "--minimo 90 com 33%: exit 1" || fail "--minimo não reprovou"
 rs --minimo 20 >/dev/null; [ $? -eq 0 ] && ok "--minimo 20 com 33%: exit 0" || fail "--minimo reprovou indevidamente"
-n=$($PY -c "import json;print(len(json.load(open('$R/docs/reviews/registro.json',encoding='utf-8'))['revisoes']))"); [ "$n" = "2" ] && ok "o registro preserva o histórico das revisões (2)" || fail "histórico do registro incorreto ($n)"
+n=$($PY -c "import json,sys;print(len(json.load(open(sys.argv[1],encoding='utf-8'))['revisoes']))" "$R/docs/reviews/registro.json"); [ "$n" = "2" ] && ok "o registro preserva o histórico das revisões (2)" || fail "histórico do registro incorreto ($n)"
 echo '{ quebrado' > "$R/docs/reviews/registro.json"; out=$(rs); [ $? -eq 2 ] && ok "registro com JSON inválido: exit 2" || fail "JSON inválido aceito"
 echo; [ "$FAILS" = "0" ] && echo "Todos os casos passaram." || { echo "$FAILS caso(s) falharam."; exit 1; }

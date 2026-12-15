@@ -71,7 +71,8 @@ $PY "$IH" --escopo projeto-local --projeto "$P" $V >/dev/null 2>&1; SL="$P/.clau
 [ "$(j "$SL" 'd["hooks"]["PreToolUse"][0]["hooks"][0]["args"][0]')" = '${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.py' ] && ok "projeto-local usa \${CLAUDE_PROJECT_DIR} no argumento" || fail "argumento do projeto-local incorreto"
 $PY "$IH" --escopo projeto-local --projeto "$P" --verificar >/dev/null 2>&1; [ $? -eq 0 ] && ok "projeto-local: sonda confirma o guard do projeto" || fail "sonda do projeto-local falhou"
 out=$($PY "$IH" --escopo saida $V 2>&1); [ $? -eq 2 ] && ok "escopo saida exige --guard" || fail "saida sem --guard aceito"
-$PY "$IH" --escopo saida --guard "/opt/harness/hooks/guard.py" $V --saida "$W/gerenciado.json" >/dev/null 2>&1; [ "$(j "$W/gerenciado.json" 'd["hooks"]["PreToolUse"][0]["hooks"][0]["args"][0]')" = "/opt/harness/hooks/guard.py" ] && ok "escopo saida grava o bloco hooks para configurações gerenciadas" || fail "saída gerenciada incorreta"
+WP="$(cygpath -m "$W" 2>/dev/null || echo "$W")"  # MSYS_NO_PATHCONV impede o Git Bash de reescrever /opt/... para C:/.../Git/opt/...; a saída vai por caminho já convertido
+MSYS_NO_PATHCONV=1 $PY "$(cygpath -m "$IH" 2>/dev/null || echo "$IH")" --escopo saida --guard "/opt/harness/hooks/guard.py" $V --saida "$WP/gerenciado.json" >/dev/null 2>&1; [ "$(j "$W/gerenciado.json" 'd["hooks"]["PreToolUse"][0]["hooks"][0]["args"][0]')" = "/opt/harness/hooks/guard.py" ] && ok "escopo saida grava o bloco hooks para configurações gerenciadas" || fail "saída gerenciada incorreta"
 
 # ---- instalar-harness ----
 D="$W/dest"; mkdir -p "$D"; HX="$W/hx"; mkdir -p "$HX"

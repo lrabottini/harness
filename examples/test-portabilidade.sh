@@ -30,7 +30,13 @@ msg=$(printf '%s' '{"hook_event_name":"PreToolUse","tool_name":"Read","tool_inpu
 echo "$msg" | grep -q "BLOQUEADO" && ok "guard bloqueia e escreve a mensagem acentuada sob cp1252" || fail "guard sob cp1252 não produziu a mensagem"
 
 # 4. nada de CRLF em scripts que o shell lê; arquivos .cmd, se existirem, precisam de CRLF
-crlf=$(grep -l $'\r' "$ROOT"/scripts/*.py "$ROOT"/.claude/hooks/*.py "$ROOT"/examples/*.sh 2>/dev/null | head -3)
+# (Python em vez de grep: o Git Bash descarta o CR do padrão e casa tudo, e o grep -P não existe no macOS)
+crlf=$($PY -c "
+import glob,sys
+r=sys.argv[1]
+for g in ('scripts/*.py','.claude/hooks/*.py','examples/*.sh'):
+    for f in sorted(glob.glob(r+'/'+g)):
+        if b'\r' in open(f,'rb').read(): print(f)" "$ROOT" | tr -d '\r' | head -3)
 [ -z "$crlf" ] && ok "scripts .py e .sh sem CRLF" || { fail "CRLF em arquivo que não deve ter:"; echo "$crlf"; }
 [ -f "$ROOT/.gitattributes" ] && grep -q "eol=lf" "$ROOT/.gitattributes" && ok ".gitattributes fixa o fim de linha" || fail ".gitattributes ausente ou sem regra de fim de linha"
 
