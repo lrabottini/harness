@@ -11,9 +11,10 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    # Windows e macOS ainda não foram validados num runner real: reportam sem bloquear até alguém confirmar
-    # (docs/compatibilidade.md). Quando verdes, remova esta linha.
-    continue-on-error: ${{ matrix.os != 'ubuntu-latest' }}
+    # Ubuntu e Windows bloqueiam: as 28 baterias passam nos dois em runner real (docs/compatibilidade.md).
+    # O macOS passou 28 de 28 uma vez, mas o runner do GitHub já ficou 15 minutos sem ser alocado e cancelou o job
+    # sem executar nada (3 ocorrências). Reporta sem bloquear até estabilizar; então remova esta linha.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     defaults:
       run:
         shell: bash
