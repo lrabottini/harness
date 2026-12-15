@@ -15,7 +15,7 @@ Nunca diga "passou", "funciona" ou "verde" sem a evidência verificada pelo `exe
 2. **Rode o gate da etapa:**
    - Local: `python scripts/gate.py --quick` no Windows, ou `python scripts/gate.py --quick` no Linux e macOS. O interpretador vem do campo `python` de `harness.config.json`.
    - PR, merge, noturno e release: `gate.py --all` e as etapas de `references/execucao-em-etapas.md`.
-   Gate com comando "NÃO CONFIGURADO" falha. Não pule: sinalize ao tech lead.
+   Gate com comando "NÃO CONFIGURADO" falha. Passo que não se aplica ao projeto usa `n/a: <justificativa>` no lugar do comando em `harness.config.json` (visível no resumo; `secrets` e `unit` não aceitam). Não pule em silêncio: sinalize ao tech lead.
 3. **Gere o JUnit XML** em `evidence/junit.xml` (ver `references/relatorios-junit.md`). Relatório escrito à mão não conta.
 4. **Classifique cada falha** (regra, setup, ambiente, dado, instabilidade) em `evidence/classificacao-falhas.md`, com destino. Ver `references/classificacao-falhas.md`. Análise de causa: `references/analise-causa-raiz.md`.
 5. **Reproduza o que falhou.** Rode com a mesma seed: `python .claude/skills/test-execution/scripts/repeat_runs.py --cmd "<comando>" --runs 5 --seed <n> --junit-pattern "evidence/runs/run-{i}.xml" --out evidence/estabilidade.md`. Falha que muda entre execuções é instabilidade; quarentena só com ticket e prazo.
