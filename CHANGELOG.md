@@ -15,5 +15,13 @@
 - Documentação: instalação, compatibilidade (verificado e não verificado), imposição por configuração gerenciada, onboarding por papel, protocolo de medição.
 - Workflow de release do plugin (**não testado**).
 
+**Correções antes do lançamento (higienização, 12/2026)**
+A tag `v2.4.0` ainda não existe: estas correções entram na própria 2.4.0, e não numa 2.4.1. Foram achadas na primeira execução das baterias em Windows real (de 20 de 28 baterias passando para 28 de 28, 521 casos).
+- **Guard:** projeto referido por nome curto 8.3 do Windows (ex.: `LUCIAN~1.RAB`, comum em `TEMP`) era tratado como "fora do projeto" e bloqueava a leitura dos próprios arquivos; a base do projeto agora é normalizada como o caminho candidato. Caminho realmente fora do projeto continua bloqueado. Regressão em `test-guard.sh` (PC-011).
+- **Gerador de plugin:** `--versao` precisa ser SemVer. Um placeholder (`X.Y.Z`) foi publicado e instalado como versão do plugin porque o procedimento de release o trazia num bloco de comandos e nada o validava; o doc agora usa um exemplo concreto (PC-016). O marketplace gerado ganhou `description` e o README, a linha de instalação do plugin.
+- **Testes no Git Bash/Windows:** quatro falsos positivos corrigidos sem afrouxar asserção (detecção de CRLF, caminhos MSYS, bash em `LOCALAPPDATA`, separador de caminho) (PC-012 a PC-015).
+- **Limpeza:** `guard.cmd` removido de fato (o item acima já o declarava removido, mas o arquivo continuava rastreado e reprovava a governança); `.claude.zip` removido; `dublês-por-fronteira.md` renomeado para `dubles-por-fronteira.md` (nomes de arquivo só em ASCII).
+- **Não verificado:** CI nos três sistemas (os workflows nunca rodaram com sucesso), Linux e macOS depois destas correções, e a publicação do plugin pelo workflow de release. O plugin publicado com a versão `X.Y.Z` precisa ser republicado como 2.4.0 depois do merge.
+
 ## 2.3.0
 Skill `incident-response`; spec-driven development e Kiro em `requirements-analysis`; papercuts, evals de trajetória, linter de skills, telemetria de uso, `.mcp.json` bloqueado no plugin.
