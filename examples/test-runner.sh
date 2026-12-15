@@ -21,8 +21,9 @@ out=$($PY "$M/scripts/run-all-tests.py" 2>&1); c=$?
 out=$($PY "$M/scripts/run-all-tests.py" --falha-rapida 2>&1); echo "$out" | grep -q "0 de 1 baterias" && ok "--falha-rapida interrompe na primeira falha (a boa nem roda)" || fail "--falha-rapida não interrompeu"
 printf '#!/usr/bin/env bash\necho "Todos os casos passaram."\nexit 3\n' > "$M/examples/test-exit3.sh"; rm "$M/examples/test-0-quebrada.sh"
 out=$($PY "$M/scripts/run-all-tests.py" 2>&1); [ $? -eq 1 ] && ok "mensagem de sucesso com código de saída diferente de zero conta como falha" || fail "código de saída ignorado"
+echo "$out" | grep -q "sem linha FALHA; exit 3" && ok "bateria que falha sem linha FALHA mostra o exit e o fim da saída" || { fail "falha sem linha FALHA sem diagnóstico"; echo "$out" | head -4; }
 # sem bash: orientação clara (só faz sentido onde o bash fica fora do PATH que definimos)
-PYABS=$(command -v $PY); out=$(PATH="$W/vazio" LOCALAPPDATA="$W/vazio" $PYABS "$RT" --filtro test-governanca 2>&1); c=$?
+PYABS=$(command -v $PY); out=$(env PATH="$W/vazio" LOCALAPPDATA="$W/vazio" ProgramFiles="$W/vazio" "ProgramFiles(x86)=$W/vazio" $PYABS "$RT" --filtro test-governanca 2>&1); c=$?
 [ $c -eq 2 ] && echo "$out" | grep -q "bash não encontrado" && ok "sem bash: exit 2 com orientação (Git for Windows)" || { fail "ausência de bash mal tratada (exit $c)"; echo "$out" | head -3; }
 out=$($PY "$RT" --filtro test-governanca --json 2>&1); echo "$out" | $PY -c "import json,sys;d=json.load(sys.stdin);assert d['baterias'][0]['ok'] and d['baterias'][0]['casos']>5" 2>/dev/null && ok "--json emite resultado estruturado" || fail "--json inválido"
 echo; [ "$FAILS" = "0" ] && echo "Todos os casos passaram." || { echo "$FAILS caso(s) falharam."; exit 1; }
