@@ -9,7 +9,8 @@ fail(){ echo "FALHA $1"; FAILS=$((FAILS+1)); }
 PY=python3; command -v python3 >/dev/null 2>&1 || PY=python
 
 # 1. todo script de linha de comando força saída UTF-8
-sem=$(for f in $(find "$ROOT/.claude/skills" "$ROOT/scripts" "$ROOT/.claude/hooks" -name '*.py' -path '*scripts/*' -o -name 'scanner.py' -o -path "$ROOT/scripts/*.py"| sort -u); do case $f in *harness_traces.py) continue;; esac; grep -q "_sys_utf8" "$f" || echo "$f"; done)
+# (sem case aqui: o bash 3.2 do macOS não lê case dentro de uma substituição de comando)
+sem=$(for f in $(find "$ROOT/.claude/skills" "$ROOT/scripts" "$ROOT/.claude/hooks" -name '*.py' -path '*scripts/*' -o -name 'scanner.py' -o -path "$ROOT/scripts/*.py"| sort -u); do [ "${f##*/}" = "harness_traces.py" ] && continue; grep -q "_sys_utf8" "$f" || echo "$f"; done)
 [ -z "$sem" ] && ok "todos os scripts de linha de comando forçam saída em UTF-8" || { fail "scripts sem saída UTF-8:"; echo "$sem" | head -5; }
 
 # 2. execuções reais sob codificação legada: nenhuma pode lançar UnicodeEncodeError
