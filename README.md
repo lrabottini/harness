@@ -34,7 +34,7 @@ prompts, arquivos e commits** · pipe `curl | sh`.
 
 ## Adoção (30 min)
 1. Copie `.claude/`, `CLAUDE.md`, `docs/`, `templates/`, `scripts/`, `.github/` para a raiz do repositório.
-2. Preencha `commands` em `.claude/harness.config.json` (lint, typecheck, unit, integration, e2e, sast, deps_audit, build) e `allowed_domains`.
+2. Preencha `commands` em `.claude/harness.config.json` (lint, typecheck, unit, integration, e2e, sast, deps_audit, build) e `allowed_domains`. Passo que não se aplica ao projeto usa `n/a: <justificativa>` no lugar do comando (`secrets` e `unit` não aceitam).
 3. Ajuste `.github/CODEOWNERS` e habilite **branch protection** (PR obrigatório, CODEOWNERS, status check `harness-gates`, sem force push).
 4. `bash scripts/install-git-hooks.sh`.
 5. Ajuste o workflow do CI para a stack (setup do runtime).

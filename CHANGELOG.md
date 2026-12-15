@@ -1,5 +1,8 @@
 # CHANGELOG do harness
 
+## Não lançado
+- `gate.py`: passo que não se aplica ao projeto pode ser declarado `n/a: <justificativa>` em `commands`, em vez de comando. A dispensa aparece no resumo com o motivo, exige justificativa (mínimo de 10 caracteres) e não vale para `secrets` nem `unit`. Comando vazio continua reprovando em `--all`. Nova bateria `examples/test-gate.sh` (14 casos; 9 falhavam antes). A configuração distribuída (`harness.config.json`) não foi alterada: cada projeto declara os seus `n/a`.
+
 ## 2.4.0 (2026-11-29): agnóstico a sistema operacional, governança e revisões
 **Portabilidade (Windows, macOS, Linux)**
 - Hooks em **forma exec** (`command` + `args`, sem shell) com `onFailure: block`, registrados por `scripts/instalar-hooks.py` (escopos usuário, projeto-local e saída para configuração gerenciada). Removidos o `guard.cmd` e os hooks em forma shell do `settings.json` versionado.
