@@ -144,4 +144,20 @@ push_bloqueia "push com o branch principal com +" "git push origin +trunk"
 push_bloqueia "push do refs/heads/main" "git push origin refs/heads/main"
 push_bloqueia "remoção do branch principal" "git push --delete origin trunk"
 push_bloqueia "push de feature e depois push do principal no mesmo comando" "git push origin feat/x && git push origin main"
+# opções globais do git antes do subcomando (git -C x push, git -c k=v push) não podem escapar da regra
+push_bloqueia "push do principal com git -C" "git -C $CLONE push origin trunk"
+push_bloqueia "push do principal com git -c" "git -c user.name=x push origin trunk"
+push_bloqueia "push do principal com --no-pager" "git --no-pager push origin trunk"
+push_bloqueia "push do principal com --git-dir=" "git --git-dir=$CLONE/.git push origin trunk"
+push_bloqueia "push do principal com --git-dir e valor separado" "git --git-dir $CLONE/.git push origin trunk"
+push_bloqueia "push do principal com -C e caminho entre aspas" "git -C '$CLONE' push origin trunk"
+push_libera "push de feature com git -C seguido de --base main" "git -C $CLONE push origin feat/x ; gh pr create --base main"
+push_bloqueia "push de todos os branches (--all)" "git push --all origin"
+push_bloqueia "push espelho (--mirror)" "git push --mirror origin"
+push_bloqueia "push --all com git -C" "git -C $CLONE push --all origin"
+push_libera "push de tags (--tags) não é push de todos os branches" "git push --tags origin"
+git -C "$CLONE" checkout -q trunk
+r=$(bash_in "$CLONE" "git -c user.name=x commit -m y"); [ "$r" = "2" ] && ok "commit com git -c no branch principal bloqueia -> $r" || fail "commit com git -c no principal liberado -> $r (esperado 2)"
+r=$(bash_in "$CLONE" "git --no-pager merge feat/x"); [ "$r" = "2" ] && ok "merge com --no-pager no branch principal bloqueia -> $r" || fail "merge com --no-pager no principal liberado -> $r (esperado 2)"
+git -C "$CLONE" checkout -q feat/x
 echo; [ "$FAILS" = "0" ] && echo "Todos os casos passaram." || { echo "$FAILS caso(s) falharam."; exit 1; }
