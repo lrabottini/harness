@@ -108,5 +108,13 @@ echo '{"hooks":{"PreToolUse":[{"matcher":"*","hooks":[{"type":"command","command
 out=$($PY "$DR" --projeto "$W/leg" --home "$W/leg" 2>&1); echo "$out" | grep -q "forma antiga" && ok "doctor: reconhece a forma antiga (shell) e orienta" || fail "doctor não reconheceu a forma antiga"
 printf '{"evento":"ferramenta","nome":"Skill"}\n{"evento":"ferramenta","nome":"Bash"}\n' > "$W/trace.jsonl"
 out=$(HARNESS_TRACE_FILE="$W/trace.jsonl" $PY "$DR" --projeto "$D" --home "$HX" 2>&1); echo "$out" | grep -q "a ferramenta Skill foi observada" && ok "doctor: informa os nomes de ferramenta observados no trace" || fail "doctor não leu o trace"
+# PC-017: skill acionada por comando de barra aparece como evento prompt, não como ferramenta Skill
+printf '{"evento":"ferramenta","nome":"Bash"}\n{"evento":"prompt","nome":"","comando":"harness:sdlc-flow"}\n{"evento":"prompt","nome":""}\n{"evento":"prompt","nome":"","comando":"harness:sdlc-flow"}\n' > "$W/trace-barra.jsonl"
+out=$(HARNESS_TRACE_FILE="$W/trace-barra.jsonl" $PY "$DR" --projeto "$D" --home "$HX" 2>&1); echo "$out" | grep -q "comandos de barra: harness:sdlc-flow" && ok "doctor: lista os comandos de barra observados (sem repetir)" || { fail "doctor não lista comandos de barra"; echo "$out" | grep "Ferramentas observadas"; }
+echo "$out" | grep -q "chamada pelo próprio agente" && ok "doctor: a mensagem diz que a ferramenta Skill é a chamada pelo agente" || fail "doctor com mensagem ambígua sobre a ferramenta Skill"
+printf '{"evento":"ferramenta","nome":"Bash"}\n' > "$W/trace-sem-barra.jsonl"
+out=$(HARNESS_TRACE_FILE="$W/trace-sem-barra.jsonl" $PY "$DR" --projeto "$D" --home "$HX" 2>&1); echo "$out" | grep -q "comandos de barra" && fail "doctor inventou comandos de barra" || ok "doctor: sem comandos de barra no trace, não menciona o assunto"
+printf '{"evento":"ferramenta","nome":"Bash"}\nlinha-quebrada\n{"evento":"prompt","comando":"x"\n' > "$W/trace-ruim.jsonl"
+out=$(HARNESS_TRACE_FILE="$W/trace-ruim.jsonl" $PY "$DR" --projeto "$D" --home "$HX" 2>&1); echo "$out" | grep -q "Ferramentas observadas" && ! echo "$out" | grep -q "Traceback" && ok "doctor: linha quebrada no trace não derruba o diagnóstico" || fail "doctor quebrou com trace malformado"
 rm "$D/.claude/hooks/guard.py"; out=$($PY "$DR" --projeto "$D" --home "$HX" 2>&1); c=$?; [ $c -eq 1 ] && echo "$out" | grep -q "guard não existe" && ok "doctor: guard removido é FALHA" || fail "doctor não acusou guard ausente"
 echo; [ "$FAILS" = "0" ] && echo "Todos os casos passaram." || { echo "$FAILS caso(s) falharam."; exit 1; }
