@@ -15,7 +15,7 @@ from pathlib import Path
 
 SELF = Path(__file__).resolve()
 SCRIPTS_DE_USO = ["gate.py", "check-traceability.py", "retro_check.py", "retro_report.py", "skill_usage_report.py", "skill_eval.py",
-                  "harness_traces.py", "instalar-hooks.py", "doctor.py"]
+                  "harness_traces.py", "instalar-hooks.py", "doctor.py", "instalar-git-hooks.py", "git_branch_check.py"]
 IGNORAR = shutil.ignore_patterns("__pycache__", "*.pyc", "examples", "test-*.sh", "test-*.py")
 GITIGNORE = [".claude/settings.local.json", "evals/runs/*.jsonl", "__pycache__/", "*.pyc"]
 

@@ -27,6 +27,28 @@ def _carregar_config():
 CFG = _carregar_config()
 SAFE_MAIL = set(CFG.get("allowed_email_domains", ["example.com"]))
 
+GIT_TIMEOUT_S = 5  # consulta local ao git; se demorar, vale só a lista protected_branches (nunca libera nada a mais)
+
+def default_branch(project):
+    """Branch principal do repositório: o que origin/HEAD aponta (trunk, master, main ou qualquer nome).
+    Só leitura local, sem rede. Sem origin/HEAD (sem remoto, ou clone sem a referência) devolve '' e vale
+    só a lista protected_branches. Erro ou demora nunca reduz a proteção: a detecção apenas soma nomes.
+    Fonte única da regra: usada pelo guard (agente) e pelos hooks do git (qualquer cliente)."""
+    try:
+        r = subprocess.run(["git", "-C", str(project), "symbolic-ref", "--short", "-q", "refs/remotes/origin/HEAD"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=GIT_TIMEOUT_S)
+        ref = r.stdout.strip()
+    except Exception:
+        return ""
+    return ref.split("/", 1)[1] if ref.startswith("origin/") else ""
+
+def protected_branches(project):
+    """Lista configurada em harness.config.json mais o branch principal detectado."""
+    prot = set(CFG.get("protected_branches", []))
+    principal = default_branch(project)
+    if principal: prot.add(principal)
+    return prot
+
 def _cpf_ok(d):
     if len(d) != 11 or d == d[0] * 11: return False
     for n in (9, 10):

@@ -38,6 +38,8 @@ Depois, `/reload-plugins` numa sessão aberta. O `doctor.py` avisa quando o guar
 
 ## Hooks do git (segunda camada, vale para commits feitos sem o agente)
     python scripts/instalar-git-hooks.py
+O `pre-commit` barra o commit direto num branch protegido, e o `pre-push` barra o envio de qualquer referência que aponte para um branch protegido (inclusive remoção e `--all`). Os nomes protegidos são os de `protected_branches` em `harness.config.json` mais o branch para o qual `origin/HEAD` aponta, a mesma regra do guard (`scanner.protected_branches`). Depois a verificação de segredo e o gate rodam como antes. O hook roda no terminal, na IDE e no agente, mas quem usa `--no-verify` o ignora: isso só fecha no servidor, com a proteção de branch do GitHub.
+Quem já tinha os hooks instalados precisa rodar o instalador de novo para receber a checagem de branch.
 
 ## Como o hook é registrado (e por quê)
 Cada handler é `command` = caminho absoluto do Python que rodou o instalador, `args` = caminho do guard, `timeout` = 10, `onFailure` = `block`. Isso evita todos os problemas de forma shell: `python3` contra `python`, `cmd` contra `sh`, aspas e barras invertidas (o Claude Code entrega `${CLAUDE_PLUGIN_ROOT}` com `\` no Windows, que o Git Bash interpreta como escape). Em exec não há shell algum.

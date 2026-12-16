@@ -22,8 +22,9 @@ def main():
     if r.returncode or top.returncode: print("ERRO: não é um repositório git."); sys.exit(2)
     pasta = Path(a.repo) / r.stdout.strip() if not Path(r.stdout.strip()).is_absolute() else Path(r.stdout.strip())
     py = Path(sys.executable).as_posix()
-    hooks = {"pre-commit": f'#!/bin/sh\n{MARCA}\n"{py}" .claude/hooks/scanner.py --staged || {{ echo "Commit bloqueado: PII/segredo."; exit 1; }}\n"{py}" scripts/gate.py --quick\n',
-             "pre-push": f'#!/bin/sh\n{MARCA}\n"{py}" scripts/gate.py --all\n'}
+    # a checagem de branch vem primeiro: no pre-push ela lê da entrada padrão as referências que o git vai enviar
+    hooks = {"pre-commit": f'#!/bin/sh\n{MARCA}\n"{py}" scripts/git_branch_check.py pre-commit || exit 1\n"{py}" .claude/hooks/scanner.py --staged || {{ echo "Commit bloqueado: PII/segredo."; exit 1; }}\n"{py}" scripts/gate.py --quick\n',
+             "pre-push": f'#!/bin/sh\n{MARCA}\n"{py}" scripts/git_branch_check.py pre-push || exit 1\n"{py}" scripts/gate.py --all\n'}
     pasta.mkdir(parents=True, exist_ok=True)
     for nome, conteudo in hooks.items():
         alvo = pasta / nome
