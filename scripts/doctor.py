@@ -82,8 +82,16 @@ def main():
     # nomes de ferramenta observados
     tr = Path(os.environ.get("HARNESS_TRACE_FILE") or (Path(os.environ.get("TEMP") or os.environ.get("TMPDIR") or "/tmp") / "harness-trace.jsonl"))
     if tr.exists():
-        nomes = sorted({json.loads(l).get("nome", "") for l in tr.read_text(encoding="utf-8", errors="ignore").splitlines() if l.startswith("{") and '"ferramenta"' in l})
-        r("Ferramentas observadas", "OK", ", ".join(n for n in nomes if n)[:200] + (" · a ferramenta Skill foi observada" if "Skill" in nomes else " · a ferramenta Skill ainda não apareceu"))
+        eventos = []
+        for l in tr.read_text(encoding="utf-8", errors="ignore").splitlines():
+            try: e = json.loads(l)
+            except ValueError: continue  # linha quebrada no trace não derruba o diagnóstico
+            if isinstance(e, dict): eventos.append(e)
+        nomes = sorted({e.get("nome", "") for e in eventos if e.get("evento") == "ferramenta"})
+        # skill acionada por comando de barra chega como evento 'prompt' (campo comando), não como ferramenta Skill (PC-017)
+        barras = sorted({e["comando"] for e in eventos if e.get("evento") == "prompt" and e.get("comando")})
+        skill = " · a ferramenta Skill foi observada" if "Skill" in nomes else " · a ferramenta Skill (chamada pelo próprio agente) ainda não apareceu"
+        r("Ferramentas observadas", "OK", ", ".join(n for n in nomes if n)[:200] + skill + (f" · comandos de barra: {', '.join(barras)[:200]}" if barras else ""))
     else: r("Ferramentas observadas", "N/A", "sem trace ainda (use o Claude Code com o guard ativo)")
 
     if a.completo:
