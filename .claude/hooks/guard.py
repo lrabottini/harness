@@ -177,6 +177,26 @@ def default_branch():
         return ""
     return ref.split("/", 1)[1] if ref.startswith("origin/") else ""
 
+SEGMENTO_CMD = re.compile(r"&&|\|\||[;|\n]")  # separadores de comando: ; && || | e quebra de linha
+GIT_PUSH = re.compile(r"\bgit\s+push\b(.*)")
+
+def push_destinations(cmd):
+    """Nomes de branch que cada 'git push' do comando atinge (PC-018). Olha só os argumentos do próprio push,
+    um segmento por vez, então '--base main' de um 'gh pr create' encadeado não conta. Opções ficam de fora;
+    'origem:destino' vale o destino; '+x' e 'refs/heads/x' viram 'x'. Na dúvida inclui o argumento: erra para bloquear."""
+    destinos = []
+    for seg in SEGMENTO_CMD.split(cmd):
+        m = GIT_PUSH.search(seg)
+        if not m: continue
+        try: toks = shlex.split(m.group(1), posix=True)
+        except ValueError: toks = m.group(1).split()
+        for t in toks:
+            if t.startswith("-"): continue
+            ref = t.lstrip("+")
+            if ":" in ref: ref = ref.split(":", 1)[1]
+            destinos.append(ref[len("refs/heads/"):] if ref.startswith("refs/heads/") else ref)
+    return destinos
+
 def protected_branches():
     """Lista configurada em harness.config.json mais o branch principal detectado."""
     prot = set(CFG.get("protected_branches", []))
@@ -225,7 +245,7 @@ def check_bash(cmd):
         br = current_branch()
         prot = protected_branches()
         if br in prot: block(f"Bash: operação git na branch protegida '{br}'. Crie branch de feature (git checkout -b feat/...).")
-        if re.search(r"\bgit\s+push\b", cmd) and any(re.search(rf"\b{re.escape(b)}\b", cmd) for b in prot):
+        if any(d in prot for d in push_destinations(cmd)):
             block("Bash: push direcionado a branch protegida. Abra PR.")
     # caminhos fora do projeto
     try: toks = shlex.split(cmd, posix=True)
