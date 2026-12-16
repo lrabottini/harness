@@ -131,4 +131,17 @@ r=$(bash_in "$CLONE" "git push origin feat/x"); [ "$r" = "0" ] && ok "push de br
 r=$(bash_in "$SOLO" "git commit -m x"); [ "$r" = "2" ] && ok "sem remoto: a lista protected_branches continua valendo (main bloqueia) -> $r" || fail "sem remoto, commit em main liberado -> $r (esperado 2)"
 git -C "$SOLO" checkout -q -b trunk
 r=$(bash_in "$SOLO" "git commit -m x"); [ "$r" = "0" ] && ok "sem remoto, nome fora da lista não é inventado (trunk libera) -> $r" || fail "sem remoto, trunk bloqueado -> $r (esperado 0)"
+# PC-018: o alvo do push é o que está nos argumentos do git push, não qualquer menção ao branch protegido no comando
+git -C "$CLONE" checkout -q feat/x 2>/dev/null
+push_libera(){ r=$(bash_in "$CLONE" "$2"); [ "$r" = "0" ] && ok "$1 libera -> $r" || fail "$1 bloqueado -> $r (esperado 0)"; }
+push_bloqueia(){ r=$(bash_in "$CLONE" "$2"); [ "$r" = "2" ] && ok "$1 bloqueia -> $r" || fail "$1 liberado -> $r (esperado 2)"; }
+push_libera "push de feature seguido de gh pr create --base main (;)" "git push -u origin feat/x ; gh pr create --base main"
+push_libera "push de feature seguido de gh pr create --base main (&&)" "git push origin feat/x && gh pr create --base main --head feat/x"
+push_libera "push de feature, quebra de linha e menção a main" "git push origin feat/x\ngh pr create --base main"
+push_libera "push de feature cujo nome contém main como parte (feat/main-fix)" "git push origin feat/main-fix"
+push_bloqueia "push com refspec HEAD:trunk" "git push origin HEAD:trunk"
+push_bloqueia "push com o branch principal com +" "git push origin +trunk"
+push_bloqueia "push do refs/heads/main" "git push origin refs/heads/main"
+push_bloqueia "remoção do branch principal" "git push --delete origin trunk"
+push_bloqueia "push de feature e depois push do principal no mesmo comando" "git push origin feat/x && git push origin main"
 echo; [ "$FAILS" = "0" ] && echo "Todos os casos passaram." || { echo "$FAILS caso(s) falharam."; exit 1; }
