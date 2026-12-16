@@ -27,3 +27,9 @@ Atualize esta página a cada nova sonda de contorno.
 - **Falha fechada nativa.** O Claude Code tem `onFailure: "block"` (2.1.295 ou superior) para o caso de o hook não iniciar. O `instalar-hooks.py` o registra; sem ele, um interpretador ausente deixaria a ação passar sem proteção.
 - **Imposição por política.** Configurações gerenciadas existem por SO e fixam hooks e permissões (`docs/guardrails/enforcement.md`). Ainda não estão implantadas.
 - **Continuam fora do alcance de regex:** script em arquivo que faz a rede, comando montado por variável, leitura de `.env` por interpretador sem rede, curinga em nome de arquivo.
+
+## Atualização 2026-12-16: detecção do branch principal
+- **O que é protegido.** Commit, merge e push no branch atual, e push com o nome de um branch protegido no comando. Os nomes vêm de duas fontes somadas: a lista `protected_branches` de `harness.config.json` (padrão `main`, `master`, `develop`, `release`, `production`) e o branch para o qual `origin/HEAD` aponta, seja `trunk` ou qualquer outro nome.
+- **Como detecta.** `git symbolic-ref refs/remotes/origin/HEAD`, só leitura local, sem rede e com limite de 5 segundos. Erro, demora ou ausência da referência nunca reduzem a proteção: a detecção só soma nomes.
+- **O que não cobre.** Repositório sem remoto, ou clone sem `origin/HEAD` (nesse caso `git remote set-head origin -a` cria a referência, com rede, fora do guard): vale só a lista. Remoto que não se chama `origin`: não é consultado. Commit feito fora do Claude Code (terminal, IDE): o guard não atua, e os hooks do Git ainda não checam branch protegida. Servidor: só a proteção de branch do GitHub impede push direto de qualquer cliente.
+- **Limite conhecido.** A checagem de push procura o nome do branch protegido em todo o texto do comando, então pode bloquear um push de feature quando o nome aparece em outro trecho (PC-018).

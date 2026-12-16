@@ -113,4 +113,22 @@ r=$(HARNESS_TRACE_FILE="$W/diretorio-no-lugar-do-arquivo" run '{"hook_event_name
 [ "$r" = "2" ] && ok "trace impossível de gravar: bloqueio preservado" || fail "falha de trace alterou decisão de bloqueio ($r)"
 r=$(HARNESS_TRACE_FILE="$W/diretorio-no-lugar-do-arquivo" run '{"hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_path":"README.md"}}')
 [ "$r" = "0" ] && ok "trace impossível de gravar: liberação preservada" || fail "falha de trace alterou decisão de liberação ($r)"
+# branch principal detectado por origin/HEAD (nome fora da lista protected_branches) e fallback para a lista
+GIT=(git -c user.name=teste -c user.email=teste@example.com)
+BARE="$W/origem.git"; SEED="$W/semente"; CLONE="$W/clone"; SOLO="$W/solo"
+git init -q --bare "$BARE" && git -C "$BARE" symbolic-ref HEAD refs/heads/trunk
+git init -q "$SEED" && git -C "$SEED" checkout -q -b trunk && "${GIT[@]}" -C "$SEED" commit -q --allow-empty -m inicial \
+  && git -C "$SEED" remote add origin "$BARE" && git -C "$SEED" push -q origin trunk 2>/dev/null
+git clone -q "$BARE" "$CLONE" 2>/dev/null
+git init -q "$SOLO" && git -C "$SOLO" checkout -q -b main && "${GIT[@]}" -C "$SOLO" commit -q --allow-empty -m inicial
+bash_in(){ printf '{"session_id":"s1","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"%s"}}' "$2" | CLAUDE_PROJECT_DIR="$1" python3 "$G" >/dev/null 2>&1; echo $?; }
+[ "$(git -C "$CLONE" branch --show-current)" = "trunk" ] && ok "preparo: clone com origin/HEAD apontando para trunk" || fail "preparo do clone falhou"
+r=$(bash_in "$CLONE" "git commit -m x"); [ "$r" = "2" ] && ok "commit direto no branch principal detectado (trunk, fora da lista) bloqueia -> $r" || fail "commit em trunk liberado -> $r (esperado 2)"
+git -C "$CLONE" checkout -q -b feat/x
+r=$(bash_in "$CLONE" "git commit -m x"); [ "$r" = "0" ] && ok "commit em branch de feature libera -> $r" || fail "commit em feature bloqueado -> $r (esperado 0)"
+r=$(bash_in "$CLONE" "git push origin trunk"); [ "$r" = "2" ] && ok "push para o branch principal detectado bloqueia -> $r" || fail "push para trunk liberado -> $r (esperado 2)"
+r=$(bash_in "$CLONE" "git push origin feat/x"); [ "$r" = "0" ] && ok "push de branch de feature libera -> $r" || fail "push de feature bloqueado -> $r (esperado 0)"
+r=$(bash_in "$SOLO" "git commit -m x"); [ "$r" = "2" ] && ok "sem remoto: a lista protected_branches continua valendo (main bloqueia) -> $r" || fail "sem remoto, commit em main liberado -> $r (esperado 2)"
+git -C "$SOLO" checkout -q -b trunk
+r=$(bash_in "$SOLO" "git commit -m x"); [ "$r" = "0" ] && ok "sem remoto, nome fora da lista não é inventado (trunk libera) -> $r" || fail "sem remoto, trunk bloqueado -> $r (esperado 0)"
 echo; [ "$FAILS" = "0" ] && echo "Todos os casos passaram." || { echo "$FAILS caso(s) falharam."; exit 1; }

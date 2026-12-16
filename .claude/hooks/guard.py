@@ -163,6 +163,27 @@ def current_branch():
     except Exception:
         return ""
 
+GIT_TIMEOUT_S = 5  # consulta local ao git; se demorar, vale só a lista protected_branches (nunca libera nada a mais)
+
+def default_branch():
+    """Branch principal do repositório: o que origin/HEAD aponta (trunk, master, main ou qualquer nome).
+    Só leitura local, sem rede. Sem origin/HEAD (sem remoto, ou clone sem a referência) devolve '' e vale
+    só a lista protected_branches. Erro ou demora nunca reduz a proteção: a detecção apenas soma nomes."""
+    try:
+        r = subprocess.run(["git", "-C", str(PROJECT), "symbolic-ref", "--short", "-q", "refs/remotes/origin/HEAD"],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=GIT_TIMEOUT_S)
+        ref = r.stdout.strip()
+    except Exception:
+        return ""
+    return ref.split("/", 1)[1] if ref.startswith("origin/") else ""
+
+def protected_branches():
+    """Lista configurada em harness.config.json mais o branch principal detectado."""
+    prot = set(CFG.get("protected_branches", []))
+    principal = default_branch()
+    if principal: prot.add(principal)
+    return prot
+
 def _normalizar(cmd):
     """Desfaz ofuscações triviais antes de aplicar as regras: aspas vazias (c""url, .e''nv), crases do PowerShell
     e circunflexo do cmd. Não é um sandbox: ofuscação mais elaborada continua possível (ver docs/guardrails/limites-do-guard.md)."""
@@ -202,7 +223,7 @@ def check_bash(cmd):
     # branches protegidas
     if re.search(r"\bgit\s+(push|commit|merge)\b", cmd):
         br = current_branch()
-        prot = CFG.get("protected_branches", [])
+        prot = protected_branches()
         if br in prot: block(f"Bash: operação git na branch protegida '{br}'. Crie branch de feature (git checkout -b feat/...).")
         if re.search(r"\bgit\s+push\b", cmd) and any(re.search(rf"\b{re.escape(b)}\b", cmd) for b in prot):
             block("Bash: push direcionado a branch protegida. Abra PR.")
