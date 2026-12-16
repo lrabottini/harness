@@ -4,6 +4,7 @@
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; GATE="${GATE_PY:-$ROOT/scripts/gate.py}"
 PY=python3; command -v python3 >/dev/null 2>&1 || PY=python
+unset HARNESS_GATE_CONFIG  # o teste define a própria configuração; a do ambiente (CI) não pode interferir
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 FAILS=0
 ok(){ echo "OK    $1"; }
