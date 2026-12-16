@@ -164,7 +164,14 @@ def current_branch():
         return ""
 
 SEGMENTO_CMD = re.compile(r"&&|\|\||[;|\n]")  # separadores de comando: ; && || | e quebra de linha
-GIT_PUSH = re.compile(r"\bgit\s+push\b(.*)")
+# Opções globais que o git aceita ANTES do subcomando: -C x, -c k=v, --git-dir=x ou --git-dir x, --no-pager etc.
+# Sem isso, 'git -C pasta push origin main' escapava de todas as regras de branch protegida.
+_VALOR = r"""(?:"[^"]*"|'[^']*'|\S+)"""
+GIT_OPCOES = (rf"(?:\s+(?:-[Cc]\s+{_VALOR}|--(?:git-dir|work-tree|namespace|exec-path|super-prefix|config-env)(?:=\S+|\s+{_VALOR})"
+              r"|--[\w-]+(?:=\S+)?|-[pP]))*")
+GIT_SUBCOMANDO = re.compile(rf"\bgit{GIT_OPCOES}\s+(push|commit|merge)\b")
+GIT_PUSH = re.compile(rf"\bgit{GIT_OPCOES}\s+push\b(.*)")
+TODOS_OS_BRANCHES = "*"  # marcador: push --all ou --mirror atinge também o branch protegido sem nomeá-lo
 
 def push_destinations(cmd):
     """Nomes de branch que cada 'git push' do comando atinge (PC-018). Olha só os argumentos do próprio push,
@@ -177,6 +184,7 @@ def push_destinations(cmd):
         try: toks = shlex.split(m.group(1), posix=True)
         except ValueError: toks = m.group(1).split()
         for t in toks:
+            if t in ("--all", "--mirror"): destinos.append(TODOS_OS_BRANCHES); continue
             if t.startswith("-"): continue
             ref = t.lstrip("+")
             if ":" in ref: ref = ref.split(":", 1)[1]
@@ -224,11 +232,13 @@ def check_bash(cmd):
             if not any(host == a or host.endswith("." + a) for a in allowed):
                 block(f"Bash: requisição para domínio não permitido ({host}). Ajuste allowed_domains via PR se for legítimo.")
     # branches protegidas
-    if re.search(r"\bgit\s+(push|commit|merge)\b", cmd):
+    if GIT_SUBCOMANDO.search(cmd):
         br = current_branch()
         prot = protected_branches()
         if br in prot: block(f"Bash: operação git na branch protegida '{br}'. Crie branch de feature (git checkout -b feat/...).")
-        if any(d in prot for d in push_destinations(cmd)):
+        destinos = push_destinations(cmd)
+        if TODOS_OS_BRANCHES in destinos: block("Bash: push de todos os branches (--all ou --mirror) inclui o branch protegido. Envie só o seu branch e abra PR.")
+        if any(d in prot for d in destinos):
             block("Bash: push direcionado a branch protegida. Abra PR.")
     # caminhos fora do projeto
     try: toks = shlex.split(cmd, posix=True)
