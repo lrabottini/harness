@@ -5,7 +5,7 @@ Escape hatch para o dono do harness: HARNESS_ADMIN=1 (só libera edição de .cl
 import json, ntpath, os, re, shlex, subprocess, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
-from scanner import scan_text, fmt, CFG
+from scanner import scan_text, fmt, CFG, protected_branches as _protected_branches
 
 PROJECT_STR = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
 _WIN = re.compile(r"^(?:[A-Za-z]:[\\/]|[\\/]{2}[^\\/]+[\\/])")
@@ -163,20 +163,6 @@ def current_branch():
     except Exception:
         return ""
 
-GIT_TIMEOUT_S = 5  # consulta local ao git; se demorar, vale só a lista protected_branches (nunca libera nada a mais)
-
-def default_branch():
-    """Branch principal do repositório: o que origin/HEAD aponta (trunk, master, main ou qualquer nome).
-    Só leitura local, sem rede. Sem origin/HEAD (sem remoto, ou clone sem a referência) devolve '' e vale
-    só a lista protected_branches. Erro ou demora nunca reduz a proteção: a detecção apenas soma nomes."""
-    try:
-        r = subprocess.run(["git", "-C", str(PROJECT), "symbolic-ref", "--short", "-q", "refs/remotes/origin/HEAD"],
-                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=GIT_TIMEOUT_S)
-        ref = r.stdout.strip()
-    except Exception:
-        return ""
-    return ref.split("/", 1)[1] if ref.startswith("origin/") else ""
-
 SEGMENTO_CMD = re.compile(r"&&|\|\||[;|\n]")  # separadores de comando: ; && || | e quebra de linha
 GIT_PUSH = re.compile(r"\bgit\s+push\b(.*)")
 
@@ -198,11 +184,8 @@ def push_destinations(cmd):
     return destinos
 
 def protected_branches():
-    """Lista configurada em harness.config.json mais o branch principal detectado."""
-    prot = set(CFG.get("protected_branches", []))
-    principal = default_branch()
-    if principal: prot.add(principal)
-    return prot
+    """Lista configurada em harness.config.json mais o branch principal detectado (regra única em scanner.py)."""
+    return _protected_branches(PROJECT)
 
 def _normalizar(cmd):
     """Desfaz ofuscações triviais antes de aplicar as regras: aspas vazias (c""url, .e''nv), crases do PowerShell
