@@ -5,7 +5,7 @@ Este plano é para o dono do harness priorizar e abrir um PR por item. Cada item
 ## Decisões do dono (bloqueiam itens específicos)
 | # | Decisão | Bloqueia |
 |---|---|---|
-| D1 | Versão do 2.4.0: aceitar como MINOR com exceção documentada, ou publicar como MAJOR (3.0.0) | PR-4 |
+| D1 | Versão do 2.4.0: aceitar como MINOR com exceção documentada, ou publicar como MAJOR (3.0.0) | PR-4 · **encaminhada em 2026-12-16:** exceção registrada em `docs/manutencao-release.md` (a 2.4.0 e a 2.5.0 já estão publicadas); vale a confirmação do dono no PR |
 | D2 | Projeto piloto e stack alvo (linguagem, CI atual) | PR-3, PR-7 |
 | D3 | Licença (LICENSE) com o jurídico | PR-12 |
 | D4 | Time dono no CODEOWNERS e segundo dono | PR-12 |
@@ -24,6 +24,7 @@ Este plano é para o dono do harness priorizar e abrir um PR por item. Cada item
 - Ação nas configurações do repositório, não em código: ruleset ou proteção clássica com PR obrigatório, aprovação de CODEOWNER, status check `harness-gates` e bloqueio de force push.
 - **Pronto quando:** um `git push origin main` direto é recusado pelo GitHub, e a API do GitHub mostra a regra ativa.
 - **Verificação:** `gh api repos/lrabottini/harness/rulesets` (ou o endpoint de proteção clássica) e um push de teste recusado.
+- **Estado em 2026-12-16:** ruleset "proteção da main" ativo no repositório do harness (PR obrigatório com 0 aprovações, checks `gates`, `selftest (ubuntu-latest)` e `selftest (windows-latest)`, sem force push nem remoção, sem bypass). **Não feito:** aprovação de CODEOWNER (depende da D4: com um único mantenedor, exigir aprovação travaria o merge), o check do macOS (segue não bloqueante), o repositório do plugin, e o push de teste recusado (o guard impede o agente de tentar; o dono pode testar).
 
 ## PR-3: gate com comandos reais em um projeto
 - Depende de D2.
@@ -36,6 +37,7 @@ Este plano é para o dono do harness priorizar e abrir um PR por item. Cada item
 - Se D1 for MAJOR: publicar 3.0.0 com seção "Migração" no CHANGELOG e um arquivo `docs/migracao-3.0.md` explicando a troca de `hooks.json` por `instalar-hooks.py`.
 - Se D1 for exceção: registrar a exceção em `docs/manutencao-release.md` com a justificativa.
 - **Pronto quando:** o CHANGELOG e o procedimento de release concordam sobre o número da versão.
+- **Estado em 2026-12-16:** exceção registrada em `docs/manutencao-release.md`; o procedimento de release foi corrigido para PR e tag depois do merge.
 
 ## PR-5: ensaio do release automatizado
 - Depende de D5.
