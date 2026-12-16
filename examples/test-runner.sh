@@ -26,4 +26,9 @@ echo "$out" | grep -q "sem linha FALHA; exit 3" && ok "bateria que falha sem lin
 PYABS=$(command -v $PY); out=$(env PATH="$W/vazio" LOCALAPPDATA="$W/vazio" ProgramFiles="$W/vazio" "ProgramFiles(x86)=$W/vazio" $PYABS "$RT" --filtro test-governanca 2>&1); c=$?
 [ $c -eq 2 ] && echo "$out" | grep -q "bash não encontrado" && ok "sem bash: exit 2 com orientação (Git for Windows)" || { fail "ausência de bash mal tratada (exit $c)"; echo "$out" | head -3; }
 out=$($PY "$RT" --filtro test-governanca --json 2>&1); echo "$out" | $PY -c "import json,sys;d=json.load(sys.stdin);assert d['baterias'][0]['ok'] and d['baterias'][0]['casos']>5" 2>/dev/null && ok "--json emite resultado estruturado" || fail "--json inválido"
+# as baterias são herméticas: variável de configuração do gate do CI não pode vazar para dentro delas
+M2="$W/m2"; mkdir -p "$M2/scripts" "$M2/examples" "$M2/.claude/skills"; cp "$RT" "$M2/scripts/"
+printf '#!/usr/bin/env bash\n[ -z "${HARNESS_GATE_CONFIG:-}" ] && { echo "OK    sem variavel"; echo "Todos os casos passaram."; } || { echo "FALHA variavel herdada"; exit 1; }\n' > "$M2/examples/test-higiene.sh"
+out=$(HARNESS_GATE_CONFIG=.github/harness-gates.config.json $PY "$M2/scripts/run-all-tests.py" 2>&1); c=$?
+[ $c -eq 0 ] && echo "$out" | grep -q "OK    test-higiene.sh" && ok "HARNESS_GATE_CONFIG não vaza para as baterias" || { fail "HARNESS_GATE_CONFIG vazou para a bateria (exit $c)"; echo "$out" | head -4; }
 echo; [ "$FAILS" = "0" ] && echo "Todos os casos passaram." || { echo "$FAILS caso(s) falharam."; exit 1; }

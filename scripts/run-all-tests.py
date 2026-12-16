@@ -70,6 +70,7 @@ def main():
         elif sh:
             print("ERRO: as baterias usam 'sed -i' do GNU e o macOS traz o sed do BSD. Instale com: brew install gnu-sed"); shutil.rmtree(shims, ignore_errors=True); sys.exit(2)
     env = dict(os.environ, PATH=str(shims) + os.pathsep + os.environ.get("PATH", ""))
+    env.pop("HARNESS_GATE_CONFIG", None)  # o CI define para o gate; dentro das baterias (pastas temporárias) o arquivo não existe
     res, falhou = [], False
     for t in sh + py:
         t0 = time.time()

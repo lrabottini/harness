@@ -1,0 +1,14 @@
+{
+  "_comment": "Configuração dos gates do PRÓPRIO repositório do harness (usada pelo harness-gates quando este arquivo existe). Não é copiada para os projetos que instalam o harness: cada projeto declara os seus comandos em .claude/harness.config.json. Cada n/a precisa de justificativa verdadeira e revisável; se a situação mudar, troque o n/a por um comando.",
+  "commands": {
+    "secrets": "{python} .claude/hooks/scanner.py --repo",
+    "lint": "{python} scripts/skill_lint.py --all && {python} scripts/refs_check.py",
+    "typecheck": "n/a: scripts em Python sem anotações verificadas; adotar mypy é dependência nova e exige aprovação (CLAUDE.md), decisão pendente",
+    "build": "{python} -m compileall -q scripts .claude/hooks",
+    "unit": "{python} scripts/run-all-tests.py",
+    "integration": "n/a: o repositório não tem serviços, banco nem integração externa; as baterias de examples/ exercitam scripts e hooks de ponta a ponta",
+    "e2e": "n/a: não há interface nem fluxo de usuário final; a instalação e o guard são verificados por test-instalacao.sh e test-guard.sh dentro de unit",
+    "sast": "n/a: sem ferramenta de SAST aprovada, decisão pendente; segredos são cobertos pelo passo secrets e o guard tem teste próprio",
+    "deps_audit": "n/a: scripts e hooks usam só a biblioteca padrão do Python (verificado por varredura de imports em 2026-12-15) e não há manifesto de dependências"
+  }
+}
